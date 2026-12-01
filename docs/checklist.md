@@ -3,7 +3,10 @@
 > ⬅️ [README principal](../README.md)
 
 Marque cada item **somente depois de ver a evidência**. O `make status`
-mostra o resumo, e o `make conferir l=N` mostra o detalhe.
+mostra o resumo e qual é o próximo roteiro (a linha com ➡️), e o
+`make conferir l=N` mostra o detalhe do lab `N`, item por item. Os dois
+estão explicados em
+[Onde eu parei? Fiz certo?](../README.md#-onde-eu-parei-fiz-certo).
 
 ### 0) Antes da primeira aula
 
@@ -11,6 +14,7 @@ mostra o resumo, e o `make conferir l=N` mostra o detalhe.
 * [ ] **Windows:** estou no terminal do Ubuntu (WSL), e não no PowerShell
 * [ ] `make verificar` terminou com **Tudo certo**
 * [ ] `make preflight` terminou com **Pronto para o Lab 1**
+* [ ] `make status` mostra o banco `no ar` e a linha ➡️ apontando para o Lab 1
 * [ ] Abri o https://dbdiagram.io/d no navegador
 
 ### 1) Modelagem e implementação
@@ -27,7 +31,7 @@ mostra o resumo, e o `make conferir l=N` mostra o detalhe.
 * [ ] Vi a janela B esperar a janela A
 * [ ] Medi o extrato com `EXPLAIN ANALYZE` antes e depois do `04_indices.sql`
 * [ ] Preenchi o ADR (`entregas/adr.md`)
-* [ ] `make conferir l=1` ✅
+* [ ] `make conferir l=1` termina com **✅ Lab 1 conferido** (sem ❌ e sem ⚠️)
 
 ### 2) Backup, recuperação e criptografia
 
@@ -44,7 +48,7 @@ mostra o resumo, e o `make conferir l=N` mostra o detalhe.
 * [ ] Achei o CPF em claro no arquivo da tabela
 * [ ] Cifrei a renda com `pgcrypto` e entendi os limites
 * [ ] Preenchi o relatório (`entregas/relatorio_lab2.md`)
-* [ ] `make conferir l=2` ✅
+* [ ] `make conferir l=2` termina com **✅ Lab 2 conferido** (sem ❌ e sem ⚠️)
 
 ### 3) Governança, acessos e consolidação
 
@@ -55,7 +59,8 @@ mostra o resumo, e o `make conferir l=N` mostra o detalhe.
 * [ ] Os testes de acesso deram 15 de 15
 * [ ] Preenchi o checklist de controles (`entregas/checklist_controles.md`)
 * [ ] Revisei o ADR com as decisões dos Labs 2 e 3
-* [ ] `make conferir l=3` ✅
+* [ ] `make conferir l=3` termina com **✅ Lab 3 conferido** (sem ❌ e sem ⚠️)
+* [ ] `make status` termina com **🏁 Os três labs estão feitos**
 * [ ] Apresentei com a minha equipe
 
 ### Ao fim de cada aula

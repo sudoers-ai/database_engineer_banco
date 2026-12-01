@@ -46,6 +46,44 @@ Na cópia `banco_restaurado`, use sempre o nome completo: `banco.contas`.
 Não. O banco, os backups e as chaves ficam nos volumes do Docker. Abra o
 terminal, entre na pasta do repositório, `make subir` e `make status`.
 
+### Voltei depois de uns dias e não lembro onde parei
+
+```bash
+make subir
+make status
+```
+
+O `make status` mostra, lab por lab, o que já está feito (✅) e o que falta
+(⬜). A linha com ➡️ diz qual roteiro abrir. O passo a passo está no
+[README](../README.md#-onde-eu-parei-fiz-certo).
+
+### O `make conferir` termina com `make: *** [...] Error 1`
+
+Não é um erro novo. Essa linha aparece sempre que a conferência acha um ❌:
+é o `make` avisando que o comando não passou. O que importa são as linhas
+com ❌ acima dela: cada uma diz, entre parênteses, qual seção do roteiro
+resolve.
+
+### O `make conferir` mostra ⚠️ e diz "conferido no banco"
+
+⚠️ é lembrete, não erro, e não impede de seguir. Quase sempre é um
+entregável: o arquivo ainda não foi copiado para `entregas/`, ou ainda tem
+campos `(preencha)`. O banco está certo; falta terminar o documento.
+
+### O `make status` mostra ✅ no lab, mas o `make conferir` aponta um ❌
+
+O `make status` é o resumo rápido: ele só olha se cada peça **existe** (a
+tabela, o backup, o perfil). O `make conferir` é o detalhe: ele também
+**testa** (transfere, abre o backup com a chave, conecta com TLS, pergunta
+os privilégios ao banco). Vale o `make conferir`: refaça a seção que o ❌
+indica.
+
+### O `make status` diz `desligado`, `não criado` ou `iniciando...`
+
+* **`desligado` ou `não criado`:** rode `make subir`.
+* **`iniciando...`:** o PostgreSQL ainda está abrindo. Espere alguns
+  segundos e rode de novo. Se não sair disso, `make logs` mostra o motivo.
+
 ### Faltei numa aula
 
 `make gabarito l=1` deixa o banco como no fim do Lab 1. `l=2` faz o mesmo

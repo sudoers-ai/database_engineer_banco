@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # ==========================================================================
+# make conferir l=N - "fiz certo?"
+#
 # Confere se um lab foi feito, olhando o ESTADO do banco e dos arquivos (e
 # nao o que voce digitou). Nao altera nada: os testes que transferem
 # dinheiro rodam numa transacao que e desfeita no fim.
 #
-#   scripts/conferir.sh 1
+#   ✅ feito e certo
+#   ❌ falta ou esta diferente: o texto entre parenteses diz a secao do roteiro
+#   ⚠️  lembrete (entregavel por preencher): nao impede de seguir
+#
+#   scripts/conferir.sh 1   modelagem e implementacao
+#   scripts/conferir.sh 2   backup, recuperacao e criptografia
+#   scripts/conferir.sh 3   governanca, acessos e consolidacao
 # ==========================================================================
 set -uo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh
@@ -225,14 +233,23 @@ EOF
   echo "uso: make conferir l=1   (o número do lab: 1, 2 ou 3)"; exit 1 ;;
 esac
 
+case "$l" in
+  1) roteiro=labs/1_modelagem/README.md;           seguinte="Roteiro seguinte: labs/2_backup_criptografia/README.md" ;;
+  2) roteiro=labs/2_backup_criptografia/README.md; seguinte="Roteiro seguinte: labs/3_governanca/README.md" ;;
+  3) roteiro=labs/3_governanca/README.md;          seguinte="Fim dos labs. Próximo passo: a apresentação da equipe (seção 3.7)" ;;
+esac
+
 echo
 if [ "$falhas" -gt 0 ]; then
-  echo -e "${R}${falhas} item(ns) a corrigir.${F} A seção indicada no roteiro mostra como."
+  [ "$falhas" = 1 ] && itens="1 item" || itens="$falhas itens"
+  echo -e "${R}${itens} a corrigir.${F} O texto entre parênteses diz qual seção do roteiro resolve ($roteiro)."
   echo; exit 1
 fi
 if [ "$avisos" -gt 0 ]; then
-  echo -e "${V}✅ Lab $l conferido no banco.${F} ${A}Faltam ${avisos} lembrete(s) acima.${F}"
+  [ "$avisos" = 1 ] && lembretes="Falta 1 lembrete acima (⚠️)." || lembretes="Faltam $avisos lembretes acima (⚠️)."
+  echo -e "${V}✅ Lab $l conferido no banco.${F} ${A}${lembretes}${F}"
 else
   echo -e "${V}✅ Lab $l conferido.${F}"
 fi
+echo -e "   ${C}${seguinte}${F}"
 echo

@@ -14,7 +14,7 @@ não estiver disponível.
 | `make verificar` | confere Docker, Compose, porta e memória | `scripts/verificar.sh` |
 | `make preflight` | verificar + subir + testar as ferramentas dos labs | `scripts/verificar.sh`, `docker compose up -d`, `scripts/preflight.sh` |
 | `make subir` | sobe o banco e espera ficar pronto | `docker compose up -d` |
-| `make status` | o banco e o progresso em cada lab | `scripts/status.sh` |
+| `make status` | onde eu parei? o banco, o que já foi feito em cada lab e qual é o próximo roteiro | `scripts/status.sh` |
 | `make derruba` | para o container, **mantendo** tudo | `docker compose down` |
 | `make limpar` | **apaga** banco, backups e chaves (lista antes e pede `APAGAR`) | `docker compose down -v` |
 | `make logs` | segue o log do PostgreSQL | `docker compose logs -f --tail 50 producao` |
@@ -49,8 +49,11 @@ Enter, e só então cole o resto do bloco.
 
 | Atalho | O que faz |
 |---|---|
-| `make conferir l=1` | confere o Lab 1 (ou `l=2`, `l=3`) olhando o estado do banco e dos arquivos; não altera nada |
+| `make conferir l=1` | fiz certo? confere o Lab 1 (ou `l=2`, `l=3`), item por item, olhando o estado do banco e dos arquivos; não altera nada. Equivale a `scripts/conferir.sh 1` |
 | `make gabarito l=1` | para quem faltou: deixa o banco como no fim do Lab 1 (ou `l=2`, `l=3`), rodando os mesmos arquivos dos roteiros |
+
+Como ler a saída dos dois (✅, ❌, ⚠️ e a linha `make: *** [...] Error 1`):
+[Onde eu parei? Fiz certo?](../README.md#-onde-eu-parei-fiz-certo).
 
 ## Onde fica cada coisa
 

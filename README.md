@@ -224,16 +224,26 @@ make status
 ```
 
 ```
-  producao   no ar   PostgreSQL 17.11   banco_sudoers: 7510 kB   porta 5470
+  producao   no ar   PostgreSQL 17.12   banco_sudoers: 7582 kB   porta 5470
 
   Lab 1  ⬜ modelo   ⬜ transferência   ⬜ carga   ⬜ índices
   Lab 2  ⬜ dump   ⬜ cópia isolada   ⬜ backup cifrado   ⬜ TLS   ⬜ renda cifrada
   Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
 
-  Detalhe de cada lab: make conferir l=1 (ou 2, 3)
+  ➡️  Você está no começo da trilha. Abra o roteiro do Lab 1: labs/1_modelagem/README.md
+  O detalhe de um lab, item por item: make conferir l=1   (1, 2 ou 3)
 ```
 
-É o seu "onde eu parei?". Rode no começo de toda aula.
+É o seu "onde eu parei?". Leia assim:
+
+* **a primeira linha** é o banco: tem que dizer `no ar`. Se disser
+  `desligado` ou `não criado`, rode `make subir`.
+* **as linhas dos labs** mostram o que já está feito (✅) e o que falta (⬜).
+  Agora está tudo em ⬜: você ainda não começou.
+* **a linha com ➡️** diz qual é o próximo lab e qual roteiro abrir.
+
+Rode este comando no começo de toda aula. A seção
+[Onde eu parei? Fiz certo?](#-onde-eu-parei-fiz-certo) explica os detalhes.
 
 ---
 
@@ -313,6 +323,94 @@ make status      # onde eu parei?
 
 ---
 
+## 🧭 Onde eu parei? Fiz certo?
+
+Dois comandos acompanham você pelos três labs. Eles olham o **estado** do
+banco e dos arquivos (as tabelas, os backups, as chaves, os perfis), e não o
+que você digitou. E só **leem**: nada é alterado, então pode rodar quantas
+vezes quiser.
+
+```bash
+make status          # onde eu parei?  o banco e o resumo de cada lab
+make conferir l=2    # fiz certo?      um lab (aqui, o 2), item por item
+```
+
+### `make status` — onde eu parei?
+
+É o comando do **começo** de cada aula. Este é o de quem terminou o Lab 1:
+
+```
+  producao   no ar   PostgreSQL 17.12   banco_sudoers: 215 MB   porta 5470
+
+  Lab 1  ✅ modelo   ✅ transferência   ✅ carga   ✅ índices
+  Lab 2  ⬜ dump   ⬜ cópia isolada   ⬜ backup cifrado   ⬜ TLS   ⬜ renda cifrada
+  Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
+
+  ➡️  Continue no Lab 2 - Backup, recuperação e criptografia: labs/2_backup_criptografia/README.md
+  O detalhe de um lab, item por item: make conferir l=2   (1, 2 ou 3)
+```
+
+✅ é o que já está feito, ⬜ o que falta, e a linha com ➡️ diz qual roteiro
+abrir.
+
+### `make conferir l=N` — fiz certo?
+
+É o comando do **fim** de cada lab (o roteiro lembra você), e serve também no
+meio, para ver o que ainda falta. O `N` é o número do lab: 1, 2 ou 3. Ele
+mostra um item por linha:
+
+| Símbolo | Quer dizer | O que fazer |
+|---|---|---|
+| ✅ | Está feito e está certo | Nada |
+| ❌ | Falta fazer, ou ficou diferente do esperado | O texto entre parênteses diz qual seção do roteiro resolve. Refaça a seção e confira de novo |
+| ⚠️ | Um lembrete: um entregável que ainda não existe ou ainda tem campos `(preencha)` | Leia; não impede de seguir. O documento pode ser terminado depois |
+
+Por exemplo, quem chega ao Lab 3 e ainda não criou os perfis vê:
+
+```
+Conferindo o Lab 3 - Governança, acessos e consolidação
+
+  ❌ faltam perfis ou usuários (seção 3.3: 01_perfis.sql)
+  ❌ falta a visão banco.vw_atendimento_transferencias (seção 3.4)
+  ⚠️  entregável: falta entregas/inventario.md (o inventário dos dados). Copie de templates/ e preencha
+  ⚠️  entregável: falta entregas/checklist_controles.md (requisito, controle, evidência e pendência). Copie de templates/ e preencha
+  ⚠️  entregável: entregas/adr.md ainda tem campos (preencha)
+
+2 itens a corrigir. O texto entre parênteses diz qual seção do roteiro resolve (labs/3_governanca/README.md).
+
+make: *** [Makefile:86: conferir] Error 1
+```
+
+Cada ❌ diz o que falta e onde está a solução (`seção 3.3: 01_perfis.sql`,
+`seção 3.4`). Os ⚠️ lembram os documentos que a equipe ainda vai escrever.
+
+> A última linha, `make: *** [...] Error 1`, aparece sempre que há um ❌. Não é
+> um erro novo: é só o `make` avisando que a conferência não passou.
+
+O que cada conferência olha:
+
+| Comando | Roteiro | O que é conferido |
+|---|---|---|
+| `make preflight` | [este README](#4-rode-o-preflight) | antes da primeira aula: Docker, porta, memória e as ferramentas dos três labs |
+| `make conferir l=1` | [Lab 1](./labs/1_modelagem/README.md) | as tabelas, as funções, a carga, o índice do extrato, as 4 invariantes e uma transferência de teste (desfeita no fim); o ADR |
+| `make conferir l=2` | [Lab 2](./labs/2_backup_criptografia/README.md) | o backup cifrado e a chave que o abre, a cópia isolada e a produção com as invariantes fechando, o TLS com `verify-full`, a renda cifrada; o relatório e a estratégia |
+| `make conferir l=3` | [Lab 3](./labs/3_governanca/README.md) | os perfis e os usuários, os privilégios de cada um, a visão do atendimento; o inventário, o checklist e o ADR revisado |
+
+### Voltando para a aula seguinte
+
+1. Ligue o Docker e abra o terminal na pasta do repositório (o passo a passo
+   de cada perfil está em
+   [o começo de cada aula](#o-começo-de-cada-aula-em-cada-perfil)).
+2. Suba o ambiente: `make subir`. O banco, os backups e as chaves continuam
+   onde você deixou.
+3. Rode `make status` e leia a linha com ➡️.
+4. Abra o roteiro que ela indica e continue de onde parou. Na dúvida sobre o
+   que já fez dentro do lab, `make conferir l=N` mostra item por item.
+5. Ao terminar o lab, rode o `make conferir l=N` dele.
+6. Ao fim da aula, `make derruba` para o container e **mantém** tudo.
+
+---
+
 ## 📺 Recursos complementares
 
 Os vídeos abaixo, do canal da Sudoers, explicam os fundamentos que esta
@@ -346,10 +444,10 @@ Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva noss
 
 ```bash
 make ajuda          # lista todos os comandos
-make status         # onde eu parei?
+make status         # onde eu parei? o banco, o resumo de cada lab e o próximo roteiro
 make psql           # entra no banco
 make carga t=30     # simula 30 segundos de transferências pelo "app"
-make conferir l=2   # confere o Lab 2
+make conferir l=2   # fiz certo? confere o Lab 2, item por item
 make derruba        # para tudo, MANTENDO os dados (use ao fim da aula)
 make subir          # volta de onde parou
 make limpar         # APAGA banco, backups e chaves (pede confirmação)

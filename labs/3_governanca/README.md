@@ -433,6 +433,11 @@ Por fim, **revise o seu ADR** (`entregas/adr.md`): acrescente as decisões
 dos Labs 2 e 3 (estratégia de backup, onde ficam as chaves, modelo de
 perfis).
 
+### ✔️ Confira o Lab 3
+
+🖥️ **No seu terminal** (se ainda estiver no psql ou no terminal do servidor,
+saia com `\q` ou `exit`):
+
 <!-- rodar: shell -->
 ```bash
 make conferir l=3
@@ -455,7 +460,57 @@ Conferindo o Lab 3 - Governança, acessos e consolidação
   ✅ entregável: entregas/adr.md
 
 ✅ Lab 3 conferido.
+   Fim dos labs. Próximo passo: a apresentação da equipe (seção 3.7)
 ```
+
+O que cada linha quer dizer:
+
+| Linha | O que foi conferido | Onde você fez |
+|---|---|---|
+| 3 perfis sem login e 4 usuários com login | os perfis (`perfil_...`) e os usuários (`usr_...`) existem, e nenhum é superusuário | 3.3 |
+| as seis linhas seguintes | os privilégios de cada um, perguntados ao próprio banco: quem conecta, quem transfere, quem lê o quê | 3.3 |
+| atendimento consulta a visão; a visão não expõe... | a visão existe, o atendimento pode lê-la e ela não traz e-mail, telefone, nascimento nem renda | 3.4 |
+| entregáveis | o inventário, o checklist e o ADR existem e não têm mais nenhum `(preencha)` | 3.2, 3.6 e 1.10 |
+
+**Apareceu um ⚠️?** É um lembrete, não um erro. Enquanto os documentos
+tiverem campos `(preencha)`, o fim da conferência sai assim:
+
+```
+  ⚠️  entregável: entregas/inventario.md ainda tem campos (preencha)
+  ⚠️  entregável: entregas/checklist_controles.md ainda tem campos (preencha)
+  ⚠️  entregável: entregas/adr.md ainda tem campos (preencha)
+
+✅ Lab 3 conferido no banco. Faltam 3 lembretes acima (⚠️).
+   Fim dos labs. Próximo passo: a apresentação da equipe (seção 3.7)
+```
+
+O banco está certo; falta terminar os documentos da equipe.
+
+**Apareceu um ❌?** O texto entre parênteses diz qual seção deste roteiro
+resolve (por exemplo, `(seção 3.3: 01_perfis.sql)`). Refaça a seção e confira de novo: o comando
+só **lê** o banco, então pode ser repetido quantas vezes você quiser. Quando
+há ❌, o `make` acrescenta no fim a linha `make: *** [...] Error 1`: não é um
+erro novo, é só o `make` avisando que a conferência não passou.
+
+Por fim, veja o resumo da trilha:
+
+<!-- rodar: shell -->
+```bash
+make status
+```
+
+```
+  producao   no ar   PostgreSQL 17.12   banco_sudoers: 216 MB   porta 5470
+
+  Lab 1  ✅ modelo   ✅ transferência   ✅ carga   ✅ índices
+  Lab 2  ✅ dump   ✅ cópia isolada   ✅ backup cifrado   ✅ TLS   ✅ renda cifrada
+  Lab 3  ✅ perfis   ✅ visão do atendimento   ✅ inventário   ✅ checklist
+
+  🏁 Os três labs estão feitos. Os entregáveis de cada um aparecem no make conferir (l=1, 2 e 3).
+  O detalhe de um lab, item por item: make conferir l=3   (1, 2 ou 3)
+```
+
+Tudo em ✅ e a bandeira 🏁: os três labs estão feitos.
 
 ---
 

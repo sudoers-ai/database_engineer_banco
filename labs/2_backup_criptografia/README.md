@@ -1020,7 +1020,10 @@ discordância. Ela é assunto para a apresentação do Lab 3.
 > da chave do backup: quem leva o cofre emite certificados **e** abre os
 > backups. Proposta: separar, com responsáveis diferentes."
 
-Depois confira:
+### ✔️ Confira o Lab 2
+
+Saia do psql (`\q`) e do terminal do servidor (`exit`) e feche o lab com a
+conferência dele.
 
 🖥️ **No seu terminal:**
 
@@ -1046,10 +1049,62 @@ Conferindo o Lab 2 - Backup, recuperação e criptografia
   ✅ entregável: entregas/estrategia_backup.md
 
 ✅ Lab 2 conferido.
+   Roteiro seguinte: labs/3_governanca/README.md
 ```
 
-Saia do psql (`\q`) e do terminal do servidor (`exit`). Ao fim da aula:
-`make derruba`.
+O que cada linha quer dizer:
+
+| Linha | O que foi conferido | Onde você fez |
+|---|---|---|
+| usuários e senhas | o `pg_dumpall --globals-only` está em `/backup/dumps/globais.sql` | 2.2 |
+| backup cifrado, e a chave do cofre abre | o `.gpg` existe e a `/cofre/chave_backup` consegue abri-lo | 2.8 |
+| chave no cofre, longe das cópias | a chave do backup está em `/cofre` e não há chave em `/backup` | 2.8 |
+| cópia isolada `banco_restaurado` | a base restaurada existe e a auditoria dela fecha | 2.5 e 2.9 |
+| produção (depois do incidente) | a auditoria da produção fecha depois de devolver o extrato | 2.6 e 2.7 |
+| TLS ligado, sem TLS recusada, `verify-full` | `ssl = on`, a regra `hostnossl ... reject` e uma conexão de verdade que valida o certificado e o nome | 2.10 |
+| renda guardada cifrada | `renda_mensal` deu lugar a `renda_cifrada`, e a `/cofre/chave_campos` abre o valor | 2.11 |
+| entregáveis | o relatório e a estratégia existem e não têm mais nenhum `(preencha)` | 2.1 e 2.12 |
+
+**Apareceu um ⚠️?** É um lembrete, não um erro. Enquanto o relatório e a
+estratégia tiverem campos `(preencha)`, o fim da conferência sai assim:
+
+```
+  ⚠️  entregável: entregas/relatorio_lab2.md ainda tem campos (preencha)
+  ⚠️  entregável: entregas/estrategia_backup.md ainda tem campos (preencha)
+
+✅ Lab 2 conferido no banco. Faltam 2 lembretes acima (⚠️).
+   Roteiro seguinte: labs/3_governanca/README.md
+```
+
+O banco está certo; falta terminar os dois documentos. Outro lembrete
+possível: `a cópia EM CLARO ... ainda está no storage`. Esse é para resolver
+agora: apague o dump em claro (seção 2.8).
+
+**Apareceu um ❌?** O texto entre parênteses diz qual seção deste roteiro
+resolve (por exemplo, `(seção 2.10)`). Refaça a seção e confira de novo: o comando
+só **lê** o banco, então pode ser repetido quantas vezes você quiser. Quando
+há ❌, o `make` acrescenta no fim a linha `make: *** [...] Error 1`: não é um
+erro novo, é só o `make` avisando que a conferência não passou.
+
+Por fim, veja o resumo da trilha:
+
+<!-- rodar: shell -->
+```bash
+make status
+```
+
+```
+  producao   no ar   PostgreSQL 17.12   banco_sudoers: 216 MB   porta 5470
+
+  Lab 1  ✅ modelo   ✅ transferência   ✅ carga   ✅ índices
+  Lab 2  ✅ dump   ✅ cópia isolada   ✅ backup cifrado   ✅ TLS   ✅ renda cifrada
+  Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
+
+  ➡️  Continue no Lab 3 - Governança, acessos e consolidação: labs/3_governanca/README.md
+  O detalhe de um lab, item por item: make conferir l=3   (1, 2 ou 3)
+```
+
+Ao fim da aula: `make derruba`.
 
 ### Para a discussão
 
