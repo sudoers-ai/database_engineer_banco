@@ -16,6 +16,14 @@ container() {
   echo "${e:-ausente}"
 }
 
+# o nome do projeto do Compose (e o prefixo dos volumes). Normalmente
+# database_engineer_banco; muda se voce definir COMPOSE_PROJECT_NAME
+projeto() {
+  local p
+  p=$(docker compose config 2>/dev/null | sed -n 's/^name: *//p' | head -1)
+  echo "${p:-database_engineer_banco}"
+}
+
 # o PostgreSQL aceita conexoes?
 no_ar() { docker exec "$CONTAINER" pg_isready -q -h 127.0.0.1 -U sudoers -d postgres >/dev/null 2>&1; }
 

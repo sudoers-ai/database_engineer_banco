@@ -16,7 +16,7 @@ echo
 estado=$(container)
 if [ "$estado" = "ausente" ]; then
   # depois do make derruba o container some, mas os volumes (os dados) ficam
-  if docker volume inspect database_engineer_banco_pg_producao >/dev/null 2>&1; then
+  if docker volume inspect "$(projeto)_pg_producao" >/dev/null 2>&1; then
     echo -e "  producao   ${R}desligado${F} (make subir: o banco, os backups e as chaves estão guardados)"
   else
     echo -e "  producao   ${C}não criado${F} (make subir)"
