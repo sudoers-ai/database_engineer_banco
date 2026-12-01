@@ -421,6 +421,38 @@ trilha coloca em prática.
 - [Aula 16 - A importância da Durabilidade](https://www.youtube.com/watch?v=SbPvboEf5lE&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=37) — o que "confirmado" significa para o banco (antes do Lab 2)  
 - [Curso de SQL Básico](https://www.youtube.com/watch?v=aQd5_vcn18U&list=PLD3-a_5KsN3nuXukrq8kCYtxnZR4FD2nJ) — se o `SELECT`, o `INSERT` e o `UPDATE` ainda não são naturais para você, comece por aqui  
 
+**Antes do Lab 1 — modelagem**
+- [SQL Básico 15 - Fazendo DDL's](https://www.youtube.com/watch?v=BRz-hU7FLr0&list=PLD3-a_5KsN3nuXukrq8kCYtxnZR4FD2nJ) (14 min) — tabelas, chaves e restrições  
+- [PostgreSQL Administração 11 - Criando Índices](https://www.youtube.com/watch?v=SxnGayoD3_4&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (10 min) — para a seção 1.9  
+
+**Antes do Lab 2 — backup e conexão segura**
+- [PostgreSQL Backup/Restore 01 - Backup de Databases](https://www.youtube.com/watch?v=aCvAFbOzfLY&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (11 min) — o backup lógico (seção 2.2)  
+- [PostgreSQL Backup/Restore 05 - Restauração com pg_restore](https://www.youtube.com/watch?v=6r1nzXiFN7I&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (4 min) — para a restauração isolada (seção 2.5)  
+- [PostgreSQL Backup/Restore 11 - Testando um Backup](https://www.youtube.com/watch?v=OWI3H_FAoJg&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (3 min) — backup que ninguém restaurou não é backup  
+- [PostgreSQL Administração 15 - pg_hba.conf (parte 1)](https://www.youtube.com/watch?v=D3U5xL1RHLc&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (6 min) — quem pode se conectar, e como (seção 2.10)  
+- [PostgreSQL Administração 15 - pg_hba.conf (parte 2)](https://www.youtube.com/watch?v=h4ItkK634Hs&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (10 min) — continuação  
+
+**Antes da demonstração de PITR**
+- [PostgreSQL Backup/Restore 07 - Preparação Backup PITR](https://www.youtube.com/watch?v=hXJ6WFIgvkY&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (9 min) — ligando o arquivamento  
+- [PostgreSQL Backup/Restore 09 - Restaurando o Cluster (parte 1)](https://www.youtube.com/watch?v=O5knybvQKss&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (11 min) — a recuperação até um instante  
+- [PostgreSQL Backup/Restore 09 - Restaurando o Cluster (parte 2)](https://www.youtube.com/watch?v=nQej5GD2u_0&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (11 min) — continuação  
+
+**Antes do Lab 3 — acessos e governança**
+- [PostgreSQL Administração 13 - Usuários e Superusuários](https://www.youtube.com/watch?v=V4ANqij-jns&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (6 min) — por que a aplicação não usa o superusuário  
+- [PostgreSQL Administração 16 - Regras e Privilégios](https://www.youtube.com/watch?v=syc1McI2Mcc&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (7 min) — as *roles* da seção 3.3  
+- [SQL Básico 16 - Criando Visões e Esquemas](https://www.youtube.com/watch?v=bCsTWI1luyc&list=PLD3-a_5KsN3nuXukrq8kCYtxnZR4FD2nJ) (8 min) — para a visão com dados mínimos (seção 3.4)  
+- [Governança de Dados](https://www.youtube.com/watch?v=SaSXiymcBUE&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT) (7 min) — por que governar  
+- [Ferramentas e metodologia para governança](https://www.youtube.com/watch?v=p-1COTAHoS4&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT) (4 min) — como governar  
+
+> ⚠️ **Assista pelo conceito e siga os comandos do roteiro.** Os cursos de
+> PostgreSQL foram gravados entre 2020 e 2022, em máquinas virtuais e numa versão
+> mais antiga do banco. Três diferenças que você vai notar:
+>
+> * o vídeo fala em *master* e *slave*; aqui, **primário** e **réplica**;
+> * os de restauração falam em `recovery.done`, do tempo do `recovery.conf`. Desde
+>   a versão 12 esse arquivo não existe: usa-se o `recovery.signal`;
+> * os caminhos e o `pg_ctlcluster` são do Ubuntu; aqui tudo roda em containers.
+
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
 
 ---
