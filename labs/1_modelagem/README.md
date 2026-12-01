@@ -941,7 +941,13 @@ depois, o resultado da auditoria). A seção "Por que um banco relacional"
 pede que você compare com bancos não relacionais (documento, chave-valor)
 **em conceito**: o que cada um faria bem ou mal neste caso.
 
-Confira o lab:
+### ✔️ Confira o Lab 1
+
+Todo lab termina do mesmo jeito: com o `make conferir` dele. Ele olha o
+**estado** do banco e dos arquivos (não o que você digitou) e não altera
+nada.
+
+🖥️ **No seu terminal** (se ainda estiver no psql, saia com `\q`):
 
 <!-- rodar: shell -->
 ```bash
@@ -960,11 +966,59 @@ Conferindo o Lab 1 - Modelagem e implementação
   ✅ entregável: entregas/adr.md
 
 ✅ Lab 1 conferido.
+   Roteiro seguinte: labs/2_backup_criptografia/README.md
 ```
 
-O `make conferir` testa o comportamento: ele transfere, repete a chave e
-tenta transferir sem saldo, tudo dentro de uma transação que é desfeita no
-fim. Enquanto o ADR tiver `(preencha)`, ele aparece como lembrete ⚠️.
+O que cada linha quer dizer:
+
+| Linha | O que foi conferido | Onde você fez |
+|---|---|---|
+| modelo criado | as quatro tabelas existem no schema `banco` | 1.4 |
+| funções `transferir()` e `auditoria()` | as duas funções existem | 1.5 |
+| carga sintética | há pelo menos 800 mil lançamentos | 1.6 |
+| índice para o extrato | existe um índice em `lancamentos` que começa por `conta_id` | 1.9 |
+| as 4 invariantes financeiras fecham | a `auditoria()` devolve as quatro regras em `t` | 1.6 |
+| transferência | o `make conferir` transfere de verdade, repete a chave e tenta transferir sem saldo, tudo numa transação que é desfeita no fim | 1.8 |
+| entregável | `entregas/adr.md` existe e não tem mais nenhum `(preencha)` | 1.10 |
+
+**Apareceu um ⚠️?** É um lembrete, não um erro. Enquanto o ADR tiver campos
+`(preencha)`, o fim da conferência sai assim:
+
+```
+  ⚠️  entregável: entregas/adr.md ainda tem campos (preencha)
+
+✅ Lab 1 conferido no banco. Falta 1 lembrete acima (⚠️).
+   Roteiro seguinte: labs/2_backup_criptografia/README.md
+```
+
+O banco está certo; falta terminar o ADR (pode ser em casa).
+
+**Apareceu um ❌?** O texto entre parênteses diz qual seção deste roteiro
+resolve (por exemplo, `(seção 1.6: 03_carga.sql)`). Refaça a seção e confira de novo: o comando
+só **lê** o banco, então pode ser repetido quantas vezes você quiser. Quando
+há ❌, o `make` acrescenta no fim a linha `make: *** [...] Error 1`: não é um
+erro novo, é só o `make` avisando que a conferência não passou.
+
+Por fim, veja o resumo da trilha:
+
+<!-- rodar: shell -->
+```bash
+make status
+```
+
+```
+  producao   no ar   PostgreSQL 17.12   banco_sudoers: 215 MB   porta 5470
+
+  Lab 1  ✅ modelo   ✅ transferência   ✅ carga   ✅ índices
+  Lab 2  ⬜ dump   ⬜ cópia isolada   ⬜ backup cifrado   ⬜ TLS   ⬜ renda cifrada
+  Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
+
+  ➡️  Continue no Lab 2 - Backup, recuperação e criptografia: labs/2_backup_criptografia/README.md
+  O detalhe de um lab, item por item: make conferir l=2   (1, 2 ou 3)
+```
+
+O Lab 1 está inteiro em ✅, e a linha com ➡️ já aponta para o próximo
+roteiro.
 
 Ao fim da aula: `make derruba` (guarda tudo para o Lab 2).
 

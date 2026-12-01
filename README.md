@@ -224,16 +224,26 @@ make status
 ```
 
 ```
-  producao   no ar   PostgreSQL 17.11   banco_sudoers: 7510 kB   porta 5470
+  producao   no ar   PostgreSQL 17.12   banco_sudoers: 7582 kB   porta 5470
 
   Lab 1  ⬜ modelo   ⬜ transferência   ⬜ carga   ⬜ índices
   Lab 2  ⬜ dump   ⬜ cópia isolada   ⬜ backup cifrado   ⬜ TLS   ⬜ renda cifrada
   Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
 
-  Detalhe de cada lab: make conferir l=1 (ou 2, 3)
+  ➡️  Você está no começo da trilha. Abra o roteiro do Lab 1: labs/1_modelagem/README.md
+  O detalhe de um lab, item por item: make conferir l=1   (1, 2 ou 3)
 ```
 
-É o seu "onde eu parei?". Rode no começo de toda aula.
+É o seu "onde eu parei?". Leia assim:
+
+* **a primeira linha** é o banco: tem que dizer `no ar`. Se disser
+  `desligado` ou `não criado`, rode `make subir`.
+* **as linhas dos labs** mostram o que já está feito (✅) e o que falta (⬜).
+  Agora está tudo em ⬜: você ainda não começou.
+* **a linha com ➡️** diz qual é o próximo lab e qual roteiro abrir.
+
+Rode este comando no começo de toda aula. A seção
+[Onde eu parei? Fiz certo?](#-onde-eu-parei-fiz-certo) explica os detalhes.
 
 ---
 
@@ -313,6 +323,94 @@ make status      # onde eu parei?
 
 ---
 
+## 🧭 Onde eu parei? Fiz certo?
+
+Dois comandos acompanham você pelos três labs. Eles olham o **estado** do
+banco e dos arquivos (as tabelas, os backups, as chaves, os perfis), e não o
+que você digitou. E só **leem**: nada é alterado, então pode rodar quantas
+vezes quiser.
+
+```bash
+make status          # onde eu parei?  o banco e o resumo de cada lab
+make conferir l=2    # fiz certo?      um lab (aqui, o 2), item por item
+```
+
+### `make status` — onde eu parei?
+
+É o comando do **começo** de cada aula. Este é o de quem terminou o Lab 1:
+
+```
+  producao   no ar   PostgreSQL 17.12   banco_sudoers: 215 MB   porta 5470
+
+  Lab 1  ✅ modelo   ✅ transferência   ✅ carga   ✅ índices
+  Lab 2  ⬜ dump   ⬜ cópia isolada   ⬜ backup cifrado   ⬜ TLS   ⬜ renda cifrada
+  Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
+
+  ➡️  Continue no Lab 2 - Backup, recuperação e criptografia: labs/2_backup_criptografia/README.md
+  O detalhe de um lab, item por item: make conferir l=2   (1, 2 ou 3)
+```
+
+✅ é o que já está feito, ⬜ o que falta, e a linha com ➡️ diz qual roteiro
+abrir.
+
+### `make conferir l=N` — fiz certo?
+
+É o comando do **fim** de cada lab (o roteiro lembra você), e serve também no
+meio, para ver o que ainda falta. O `N` é o número do lab: 1, 2 ou 3. Ele
+mostra um item por linha:
+
+| Símbolo | Quer dizer | O que fazer |
+|---|---|---|
+| ✅ | Está feito e está certo | Nada |
+| ❌ | Falta fazer, ou ficou diferente do esperado | O texto entre parênteses diz qual seção do roteiro resolve. Refaça a seção e confira de novo |
+| ⚠️ | Um lembrete: um entregável que ainda não existe ou ainda tem campos `(preencha)` | Leia; não impede de seguir. O documento pode ser terminado depois |
+
+Por exemplo, quem chega ao Lab 3 e ainda não criou os perfis vê:
+
+```
+Conferindo o Lab 3 - Governança, acessos e consolidação
+
+  ❌ faltam perfis ou usuários (seção 3.3: 01_perfis.sql)
+  ❌ falta a visão banco.vw_atendimento_transferencias (seção 3.4)
+  ⚠️  entregável: falta entregas/inventario.md (o inventário dos dados). Copie de templates/ e preencha
+  ⚠️  entregável: falta entregas/checklist_controles.md (requisito, controle, evidência e pendência). Copie de templates/ e preencha
+  ⚠️  entregável: entregas/adr.md ainda tem campos (preencha)
+
+2 itens a corrigir. O texto entre parênteses diz qual seção do roteiro resolve (labs/3_governanca/README.md).
+
+make: *** [Makefile:86: conferir] Error 1
+```
+
+Cada ❌ diz o que falta e onde está a solução (`seção 3.3: 01_perfis.sql`,
+`seção 3.4`). Os ⚠️ lembram os documentos que a equipe ainda vai escrever.
+
+> A última linha, `make: *** [...] Error 1`, aparece sempre que há um ❌. Não é
+> um erro novo: é só o `make` avisando que a conferência não passou.
+
+O que cada conferência olha:
+
+| Comando | Roteiro | O que é conferido |
+|---|---|---|
+| `make preflight` | [este README](#4-rode-o-preflight) | antes da primeira aula: Docker, porta, memória e as ferramentas dos três labs |
+| `make conferir l=1` | [Lab 1](./labs/1_modelagem/README.md) | as tabelas, as funções, a carga, o índice do extrato, as 4 invariantes e uma transferência de teste (desfeita no fim); o ADR |
+| `make conferir l=2` | [Lab 2](./labs/2_backup_criptografia/README.md) | o backup cifrado e a chave que o abre, a cópia isolada e a produção com as invariantes fechando, o TLS com `verify-full`, a renda cifrada; o relatório e a estratégia |
+| `make conferir l=3` | [Lab 3](./labs/3_governanca/README.md) | os perfis e os usuários, os privilégios de cada um, a visão do atendimento; o inventário, o checklist e o ADR revisado |
+
+### Voltando para a aula seguinte
+
+1. Ligue o Docker e abra o terminal na pasta do repositório (o passo a passo
+   de cada perfil está em
+   [o começo de cada aula](#o-começo-de-cada-aula-em-cada-perfil)).
+2. Suba o ambiente: `make subir`. O banco, os backups e as chaves continuam
+   onde você deixou.
+3. Rode `make status` e leia a linha com ➡️.
+4. Abra o roteiro que ela indica e continue de onde parou. Na dúvida sobre o
+   que já fez dentro do lab, `make conferir l=N` mostra item por item.
+5. Ao terminar o lab, rode o `make conferir l=N` dele.
+6. Ao fim da aula, `make derruba` para o container e **mantém** tudo.
+
+---
+
 ## 📺 Recursos complementares
 
 Os vídeos abaixo, do canal da Sudoers, explicam os fundamentos que esta
@@ -322,6 +420,38 @@ trilha coloca em prática.
 - [Aula 03 - A importância do ACID](https://www.youtube.com/watch?v=3GlHqI0LP9w&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=14) — atomicidade é o que garante a transferência (antes do Lab 1)  
 - [Aula 16 - A importância da Durabilidade](https://www.youtube.com/watch?v=SbPvboEf5lE&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=37) — o que "confirmado" significa para o banco (antes do Lab 2)  
 - [Curso de SQL Básico](https://www.youtube.com/watch?v=aQd5_vcn18U&list=PLD3-a_5KsN3nuXukrq8kCYtxnZR4FD2nJ) — se o `SELECT`, o `INSERT` e o `UPDATE` ainda não são naturais para você, comece por aqui  
+
+**Antes do Lab 1 — modelagem**
+- [SQL Básico 15 - Fazendo DDL's](https://www.youtube.com/watch?v=BRz-hU7FLr0&list=PLD3-a_5KsN3nuXukrq8kCYtxnZR4FD2nJ) (14 min) — tabelas, chaves e restrições  
+- [PostgreSQL Administração 11 - Criando Índices](https://www.youtube.com/watch?v=SxnGayoD3_4&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (10 min) — para a seção 1.9  
+
+**Antes do Lab 2 — backup e conexão segura**
+- [PostgreSQL Backup/Restore 01 - Backup de Databases](https://www.youtube.com/watch?v=aCvAFbOzfLY&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (11 min) — o backup lógico (seção 2.2)  
+- [PostgreSQL Backup/Restore 05 - Restauração com pg_restore](https://www.youtube.com/watch?v=6r1nzXiFN7I&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (4 min) — para a restauração isolada (seção 2.5)  
+- [PostgreSQL Backup/Restore 11 - Testando um Backup](https://www.youtube.com/watch?v=OWI3H_FAoJg&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (3 min) — backup que ninguém restaurou não é backup  
+- [PostgreSQL Administração 15 - pg_hba.conf (parte 1)](https://www.youtube.com/watch?v=D3U5xL1RHLc&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (6 min) — quem pode se conectar, e como (seção 2.10)  
+- [PostgreSQL Administração 15 - pg_hba.conf (parte 2)](https://www.youtube.com/watch?v=h4ItkK634Hs&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (10 min) — continuação  
+
+**Antes da demonstração de PITR**
+- [PostgreSQL Backup/Restore 07 - Preparação Backup PITR](https://www.youtube.com/watch?v=hXJ6WFIgvkY&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (9 min) — ligando o arquivamento  
+- [PostgreSQL Backup/Restore 09 - Restaurando o Cluster (parte 1)](https://www.youtube.com/watch?v=O5knybvQKss&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (11 min) — a recuperação até um instante  
+- [PostgreSQL Backup/Restore 09 - Restaurando o Cluster (parte 2)](https://www.youtube.com/watch?v=nQej5GD2u_0&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (11 min) — continuação  
+
+**Antes do Lab 3 — acessos e governança**
+- [PostgreSQL Administração 13 - Usuários e Superusuários](https://www.youtube.com/watch?v=V4ANqij-jns&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (6 min) — por que a aplicação não usa o superusuário  
+- [PostgreSQL Administração 16 - Regras e Privilégios](https://www.youtube.com/watch?v=syc1McI2Mcc&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (7 min) — as *roles* da seção 3.3  
+- [SQL Básico 16 - Criando Visões e Esquemas](https://www.youtube.com/watch?v=bCsTWI1luyc&list=PLD3-a_5KsN3nuXukrq8kCYtxnZR4FD2nJ) (8 min) — para a visão com dados mínimos (seção 3.4)  
+- [Governança de Dados](https://www.youtube.com/watch?v=SaSXiymcBUE&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT) (7 min) — por que governar  
+- [Ferramentas e metodologia para governança](https://www.youtube.com/watch?v=p-1COTAHoS4&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT) (4 min) — como governar  
+
+> ⚠️ **Assista pelo conceito e siga os comandos do roteiro.** Os cursos de
+> PostgreSQL foram gravados entre 2020 e 2022, em máquinas virtuais e numa versão
+> mais antiga do banco. Três diferenças que você vai notar:
+>
+> * o vídeo fala em *master* e *slave*; aqui, **primário** e **réplica**;
+> * os de restauração falam em `recovery.done`, do tempo do `recovery.conf`. Desde
+>   a versão 12 esse arquivo não existe: usa-se o `recovery.signal`;
+> * os caminhos e o `pg_ctlcluster` são do Ubuntu; aqui tudo roda em containers.
 
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
 
@@ -346,10 +476,10 @@ Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva noss
 
 ```bash
 make ajuda          # lista todos os comandos
-make status         # onde eu parei?
+make status         # onde eu parei? o banco, o resumo de cada lab e o próximo roteiro
 make psql           # entra no banco
 make carga t=30     # simula 30 segundos de transferências pelo "app"
-make conferir l=2   # confere o Lab 2
+make conferir l=2   # fiz certo? confere o Lab 2, item por item
 make derruba        # para tudo, MANTENDO os dados (use ao fim da aula)
 make subir          # volta de onde parou
 make limpar         # APAGA banco, backups e chaves (pede confirmação)

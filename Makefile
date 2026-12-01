@@ -44,7 +44,7 @@ subir:       ## sobe o banco e espera ele ficar pronto (retoma de onde parou)
 	@echo "  Tudo no ar. Veja onde voce parou com: make status"
 	@echo ""
 
-status:      ## mostra o banco e o que ja foi feito em cada lab
+status:      ## onde eu parei? o banco, o que ja foi feito em cada lab e o proximo roteiro
 	@bash scripts/status.sh
 
 derruba:     ## para o container (MANTEM dados, backups e chaves)
@@ -81,7 +81,7 @@ carga:       ## simula transferencias pelo app (make carga t=30 r=20: 30 s, 20 p
 	  -f /repo/carga/transferencias.sql 2>&1 | grep -E "^progress|^number of transactions actually|^tps|^pgbench: error|ERROR"
 
 # ------------------------------------------------------------- conferencia
-conferir:    ## confere o que ja foi feito num lab (make conferir l=1)
+conferir:    ## fiz certo? confere UM lab, item por item (make conferir l=1)
 	@test -n "$(l)" || (echo "uso: make conferir l=1   (o numero do lab: 1, 2 ou 3)" && exit 1)
 	@bash scripts/conferir.sh $(l)
 

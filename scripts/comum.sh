@@ -8,7 +8,13 @@ aviso() { echo -e "  ${A}⚠️ ${F} $*"; }
 erro()  { echo -e "  ${R}❌${F} $*"; }
 
 # estado do container: running, exited, ausente...
-container() { docker inspect -f '{{.State.Status}}' "$CONTAINER" 2>/dev/null || echo "ausente"; }
+# (o tr tira a linha em branco que o docker inspect devolve quando o container
+# nao existe: sem isso, "nao criado" era confundido com "desligado")
+container() {
+  local e
+  e=$(docker inspect -f '{{.State.Status}}' "$CONTAINER" 2>/dev/null | tr -d '[:space:]')
+  echo "${e:-ausente}"
+}
 
 # o PostgreSQL aceita conexoes?
 no_ar() { docker exec "$CONTAINER" pg_isready -q -h 127.0.0.1 -U sudoers -d postgres >/dev/null 2>&1; }
