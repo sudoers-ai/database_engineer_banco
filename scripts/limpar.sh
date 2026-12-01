@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==========================================================================
 # Apaga TUDO deste repositorio e so deste repositorio: o container e os tres
-# volumes do projeto `database_engineer_banco`. Lista antes o que vai apagar
+# volumes do projeto (`database_engineer_banco`). Lista antes o que vai apagar
 # e pede confirmacao. Nao toca em nenhum outro container ou volume.
 #
 #   make limpar            pergunta antes
@@ -9,7 +9,7 @@
 # ==========================================================================
 set -uo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh
-PROJETO=database_engineer_banco
+PROJETO=$(projeto)
 
 volumes=$(docker volume ls -q --filter "label=com.docker.compose.project=$PROJETO" 2>/dev/null)
 existe_container=$(docker ps -a -q --filter "name=^${CONTAINER}$" 2>/dev/null)
