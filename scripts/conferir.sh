@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# make conferir l=N - "fiz certo?"
+# make conferir e=N - "fiz certo?"   (l=N tambem vale: e o mesmo numero, o do lab)
 #
 # Confere se um lab foi feito, olhando o ESTADO do banco e dos arquivos (e
 # nao o que voce digitou). Nao altera nada: os testes que transferem
@@ -18,6 +18,10 @@ set -uo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh
 
 l="${1:-}"
+case "$l" in
+  1|2|3) ;;
+  *) echo "uso: make conferir e=1   (o número do lab: 1, 2 ou 3)"; exit 1 ;;
+esac
 falhas=0
 avisos=0
 passou() { ok "$*"; }
@@ -229,8 +233,6 @@ EOF
   entrega checklist_controles.md "requisito, controle, evidência e pendência"
   entrega adr.md "o ADR, revisado com o que mudou nos labs 2 e 3"
   ;;
-*)
-  echo "uso: make conferir l=1   (o número do lab: 1, 2 ou 3)"; exit 1 ;;
 esac
 
 case "$l" in
@@ -239,6 +241,8 @@ case "$l" in
   3) roteiro=labs/3_governanca/README.md;          seguinte="Fim dos labs. Próximo passo: a apresentação da equipe (seção 3.7)" ;;
 esac
 
+# Quando falha, a ULTIMA linha e a do resultado: e ela que a Jornada mostra ao
+# aluno. Os lembretes (⚠️) ficam acima, junto dos itens.
 echo
 if [ "$falhas" -gt 0 ]; then
   [ "$falhas" = 1 ] && itens="1 item" || itens="$falhas itens"

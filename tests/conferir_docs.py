@@ -10,12 +10,17 @@ O que e conferido:
   1. todo link relativo e toda imagem citada nos .md existe no repositorio
      (e toda ancora #secao aponta para um titulo que existe);
   2. todo `make <alvo>` citado nos .md existe no Makefile;
-  3. todo `make conferir l=N` citado tem um caso no scripts/conferir.sh;
-  4. todo lab (labs/N_*) esta no tests/seguir_trilha.py.
+  3. todo `make conferir l=N` (ou e=N) citado tem um caso no scripts/conferir.sh;
+  4. todo lab (labs/N_*) esta no tests/seguir_trilha.py;
+  5. o `make conferir` aceita e=N (o que a Jornada manda) e l=N, e termina
+     com a linha do resultado (e ela que a Jornada mostra ao aluno). Roda
+     com um docker falso: nada sobe.
 """
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import unicodedata
 from urllib.parse import unquote
 
@@ -78,7 +83,7 @@ def conferir_make():
             n += 1
             if alvo not in alvos:
                 erros.append("%s: `make %s` não existe no Makefile" % (md, alvo))
-        for e in re.findall(r"make (?:conferir|gabarito) l=(\d+)", ler(md)):
+        for e in re.findall(r"make (?:conferir [el]|gabarito l)=(\d+)", ler(md)):
             if e not in casos:
                 erros.append("%s: `l=%s` sem caso no scripts/conferir.sh" % (md, e))
     return n
@@ -91,16 +96,72 @@ def conferir_trilha():
             erros.append("tests/seguir_trilha.py: falta o lab %s na TRILHA" % lab)
 
 
+# docker falso: responde so o que o make conferir pergunta, sem subir nada
+DOCKER_FALSO = r"""#!/bin/sh
+#   DOCKER_FALSO=desligado  o Docker nao responde
+#   DOCKER_FALSO=vazio      o banco aceita conexoes, mas nenhum lab foi feito
+[ "$DOCKER_FALSO" = desligado ] && exit 1
+case "$1" in
+  inspect) echo running; exit 0 ;;
+  exec) case " $* " in *" pg_isready "*) exit 0 ;; esac ;;
+esac
+exit 1
+"""
+
+# (docker falso, argumentos do make, como a ultima linha comeca: expressao regular)
+SAIDAS = [
+    ("vazio", ["e=1"], r"\d+ ite(m|ns) a corrigir\."),
+    ("vazio", ["l=1"], r"\d+ ite(m|ns) a corrigir\."),
+    ("desligado", ["e=1"], r"❌ o banco não está no ar"),
+    ("vazio", ["e=9"], r"uso: make conferir e="),
+    ("vazio", [], r"uso: make conferir e="),
+]
+
+
+def make(*args, **kw):
+    return subprocess.run(["make", "--no-print-directory"] + list(args), cwd=RAIZ, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120, **kw)
+
+
+def ultima_linha(saida):
+    """A linha que a Jornada mostra: a ultima nao vazia, sem cores e sem o aviso do make."""
+    linhas = [l.strip() for l in re.sub(r"\x1b\[[0-9;]*m", "", saida).splitlines()]
+    linhas = [l for l in linhas if l and not re.match(r"make(\[\d+\])?: (\*\*\*|Entering|Leaving)", l)]
+    return linhas[-1] if linhas else ""
+
+
+def conferir_make_conferir():
+    for arg in ("e=2", "l=2"):
+        if "scripts/conferir.sh 2" not in make("-n", "conferir", arg).stdout:
+            erros.append("Makefile: `make conferir %s` não chama scripts/conferir.sh 2" % arg)
+    with tempfile.TemporaryDirectory() as pasta:
+        with open(os.path.join(pasta, "docker"), "w") as fh:
+            fh.write(DOCKER_FALSO)
+        os.chmod(os.path.join(pasta, "docker"), 0o755)
+        for modo, args, esperado in SAIDAS:
+            env = dict(os.environ, PATH=pasta + os.pathsep + os.environ.get("PATH", ""), DOCKER_FALSO=modo)
+            proc = make("conferir", *args, env=env)
+            ultima = ultima_linha(proc.stdout)
+            rotulo = " ".join(["make conferir"] + args)
+            if proc.returncode == 0:
+                erros.append("%s (docker %s): deveria falhar, e passou" % (rotulo, modo))
+            if not re.match(esperado, ultima):
+                erros.append("%s (docker %s): a última linha deveria ser %r, mas é %r" % (rotulo, modo, esperado, ultima))
+    return 2 + len(SAIDAS)
+
+
 def main():
     nl = conferir_links()
     nm = conferir_make()
     conferir_trilha()
+    nc = conferir_make_conferir()
     if erros:
         print("%s❌ %d problema(s):%s" % (R, len(erros), F))
         for e in erros:
             print("   " + e)
         return 1
-    print("%s✅ documentação coerente: %d links e %d comandos make conferidos.%s" % (V, nl, nm, F))
+    print("%s✅ documentação coerente: %d links e %d comandos make conferidos; %d chamadas do make conferir.%s"
+          % (V, nl, nm, nc, F))
     return 0
 
 
