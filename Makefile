@@ -81,9 +81,8 @@ carga:       ## simula transferencias pelo app (make carga t=30 r=20: 30 s, 20 p
 	  -f /repo/carga/transferencias.sql 2>&1 | grep -E "^progress|^number of transactions actually|^tps|^pgbench: error|ERROR"
 
 # ------------------------------------------------------------- conferencia
-conferir:    ## fiz certo? confere UM lab, item por item (make conferir l=1)
-	@test -n "$(l)" || (echo "uso: make conferir l=1   (o numero do lab: 1, 2 ou 3)" && exit 1)
-	@bash scripts/conferir.sh $(l)
+conferir:    ## fiz certo? confere UM lab, item por item (make conferir e=1)
+	@bash scripts/conferir.sh $(or $(e),$(l))
 
 gabarito:    ## ATALHO para quem faltou: deixa o banco como no FIM do lab (make gabarito l=1)
 	@test -n "$(l)" || (echo "uso: make gabarito l=1   (o lab que voce perdeu: 1 ou 2)" && exit 1)
