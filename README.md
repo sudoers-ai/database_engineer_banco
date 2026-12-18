@@ -453,6 +453,95 @@ trilha coloca em prática.
 >   a versão 12 esse arquivo não existe: usa-se o `recovery.signal`;
 > * os caminhos e o `pg_ctlcluster` são do Ubuntu; aqui tudo roda em containers.
 
+### 🎓 A Jornada DBRE — o curso completo
+
+O curso **DBRE com PostgreSQL** (65 aulas, gravadas em 2026) é a Jornada DBRE
+inteira. As aulas abaixo são as que tocam nos três labs desta disciplina; as
+demais, que vão muito além do Banco Sudoers, ficam em **Para aprofundar**. A
+[playlist completa](https://www.youtube.com/playlist?list=PLJduK3kNxbUY) está no canal.
+
+**Antes do Lab 1 — modelagem, transações e índices**
+- [Aula 25 – Isolamento e lock na prática: achando a transação travada](https://www.youtube.com/watch?v=7GVTNMD6Vk8&list=PLJduK3kNxbUY) — a transação travada e o lock ao vivo (antes do Lab 1)  
+- [Aula 26 – Lock e deadlock ao vivo: como acontecem e como resolver](https://www.youtube.com/watch?v=BGEDnnxpUS0&list=PLJduK3kNxbUY) — lock e deadlock na prática (antes do Lab 1)  
+- [Aula 27 – Lost update: por que o saldo some no modelo otimista](https://www.youtube.com/watch?v=vVrb0l3zqU8&list=PLJduK3kNxbUY) — o problema de concorrência que a transação do Lab 1 resolve  
+- [Aula 28 – Índices: B-tree, BRIN, GIN, parcial, composto e por função](https://www.youtube.com/watch?v=_sRusdTE9Eo&list=PLJduK3kNxbUY) — os tipos de índice, como na seção 1.9  
+- [Aula 29 – EXPLAIN na prática: do Seq Scan ao índice](https://www.youtube.com/watch?v=WlzrI0-Kv38&list=PLJduK3kNxbUY) — lendo o EXPLAIN, como na seção 1.9  
+- [Aula 31 – Índices têm custo: impacto na escrita, ordem crescente e quem cria](https://www.youtube.com/watch?v=Pf3tWHhqqBM&list=PLJduK3kNxbUY) — o custo de cada índice na escrita (seção 1.9)  
+
+**Antes do Lab 2 — durabilidade, backup e recuperação**
+- [Aula 23 – Durabilidade, WAL e streaming: ler o log para fazer CDC](https://www.youtube.com/watch?v=lddXcbE1zPs&list=PLJduK3kNxbUY) — o que “confirmado” significa para o banco (antes do Lab 2)  
+- [Curso de PostgreSQL Backup/Restore 02 - Backup de Cluster](https://www.youtube.com/watch?v=Om-15zGDuzA&list=PLJduK3kNxbUY) — o backup de todo o cluster (antes do Lab 2)  
+- [Aula 44 – PITR na prática: XID, WAL arquivado e ponto de parada](https://www.youtube.com/watch?v=fySnGuh1IAc&list=PLJduK3kNxbUY) — PITR na prática, como na demonstração de PITR  
+- [Curso de PostgreSQL Backup/Restore 18 - Backup Completo](https://www.youtube.com/watch?v=VgJZkfZ7H8A&list=PLJduK3kNxbUY) — o backup físico completo (antes do Lab 2)  
+- [Curso de PostgreSQL Backup/Restore 19 - Restauração Completa](https://www.youtube.com/watch?v=hGBex5pCHAw&list=PLJduK3kNxbUY) — a restauração física completa (antes do Lab 2)  
+
+**Para aprofundar — a Jornada DBRE além dos três labs**
+
+*O papel do DBRE e a confiabilidade*
+- [Aula 01 – O que faz um DBRE: evolução do DBA, automação e diagnóstico](https://www.youtube.com/watch?v=oD7z6PWY4Hg&list=PLJduK3kNxbUY)  
+- [Aula 02 – Banco ou aplicação: quem leva a culpa e o papel do DBRE](https://www.youtube.com/watch?v=1NKde0WwIb8&list=PLJduK3kNxbUY)  
+- [Aula 03 – Confiabilidade, monitoramento e observabilidade](https://www.youtube.com/watch?v=UJb3nFhQ34s&list=PLJduK3kNxbUY)  
+- [Aula 04 – Desafios do DBRE: vários bancos, IaC, CI/CD e teste de backup](https://www.youtube.com/watch?v=TUQ-UUhfkaQ&list=PLJduK3kNxbUY)  
+- [Aula 05 – MTTD e MTTR: o caso do transaction ID wraparound](https://www.youtube.com/watch?v=xsfj8Ih5hxo&list=PLJduK3kNxbUY)  
+
+*Sistema operacional, memória e kernel*
+- [Aula 06 – Hierarquia de memória e o papel do kernel](https://www.youtube.com/watch?v=XG-pjlDZ468&list=PLJduK3kNxbUY)  
+- [Aula 07 – Blocos limpos e sujos, blocos de 4 KB e read-ahead](https://www.youtube.com/watch?v=zUYhogSSo9M&list=PLJduK3kNxbUY)  
+- [Aula 08 – Processos x threads: MySQL x PostgreSQL](https://www.youtube.com/watch?v=fSEBE86KADQ&list=PLJduK3kNxbUY)  
+- [Aula 09 – Troca de contexto: por que muitas conexões derrubam o PostgreSQL](https://www.youtube.com/watch?v=ymJpCcFhUKI&list=PLJduK3kNxbUY)  
+- [Aula 10 – Memória virtual, swap e page fault](https://www.youtube.com/watch?v=VX1jQGBBee0&list=PLJduK3kNxbUY)  
+- [Linux (4.41) - Fazendo SWAP](https://www.youtube.com/watch?v=xa_hb4Mew6A&list=PLJduK3kNxbUY)  
+- [Aula 12 – Swappiness e swap em servidor de banco dedicado](https://www.youtube.com/watch?v=nP6ylmgAZSY&list=PLJduK3kNxbUY)  
+- [Aula 13 – Huge Pages e o TLB](https://www.youtube.com/watch?v=XvyXWeNqWJY&list=PLJduK3kNxbUY)  
+- [Aula 14 – OOM Killer: caso real de banco que morria](https://www.youtube.com/watch?v=obDp3KJgKvg&list=PLJduK3kNxbUY)  
+
+*Disco, RAID e sistema de arquivos*
+- [Aula 15 – HD, SSD e NVMe: IOPS e escolha de disco para banco de dados](https://www.youtube.com/watch?v=P70copCOPFQ&list=PLJduK3kNxbUY)  
+- [Aula 16 – Read-ahead, NVMe e desgaste do SSD](https://www.youtube.com/watch?v=t2dxHMyiiL8&list=PLJduK3kNxbUY)  
+- [Aula 17 – Dirty pages e algoritmo de elevador para disco](https://www.youtube.com/watch?v=aBJkBz5hxUI&list=PLJduK3kNxbUY)  
+- [Aula 18 – Partições, file systems e inodes: o caso Cassandra](https://www.youtube.com/watch?v=VvEnX9NGGvA&list=PLJduK3kNxbUY)  
+- [Aula 19 – RAID 0, 1, 5 e 10 para bancos de dados](https://www.youtube.com/watch?v=AFsDXzVvMzM&list=PLJduK3kNxbUY)  
+- [Aula 20 – LVM a quente e snapshots](https://www.youtube.com/watch?v=fsIcTXfH8CI&list=PLJduK3kNxbUY)  
+- [Aula 21 – Caso real: tuning de Linux e 18 milhões de transações por dia](https://www.youtube.com/watch?v=qovHVFaTbT8&list=PLJduK3kNxbUY)  
+
+*Desempenho e manutenção*
+- [Aula 22 – Tamanho de bloco do banco: OLTP x analítico e impacto na performance](https://www.youtube.com/watch?v=umBf9bjdCJs&list=PLJduK3kNxbUY)  
+- [Aula 24 – Bloat em índices, VACUUM e autovacuum: manutenção no PostgreSQL](https://www.youtube.com/watch?v=SF9HAYY5hLE&list=PLJduK3kNxbUY)  
+
+*Observabilidade e métricas*
+- [Aula 32 – Sinais vitais do banco: saúde, performance, capacidade e segurança](https://www.youtube.com/watch?v=NB-Ta5_ryH0&list=PLJduK3kNxbUY)  
+- [Aula 33 – Métricas de banco: latência, QPS, CPU, memória, conexões e cache](https://www.youtube.com/watch?v=xquybL1RtCc&list=PLJduK3kNxbUY)  
+- [Aula 34 – Estatísticas do PostgreSQL: uso de índices, cache e pg_stat_database](https://www.youtube.com/watch?v=TWfvG4-kQvg&list=PLJduK3kNxbUY)  
+- [Aula 35 – Alertas e dashboards: informativo, advertência, crítico e fadiga](https://www.youtube.com/watch?v=HTYj2ZpK438&list=PLJduK3kNxbUY)  
+- [Aula 36 – Arquitetura de observabilidade e 3 pilares: logs, métricas e traces](https://www.youtube.com/watch?v=6j0YqUpngEA&list=PLJduK3kNxbUY)  
+- [Aula 37 – Ferramentas de observabilidade: ELK, Zabbix, New Relic e Datadog](https://www.youtube.com/watch?v=Cbjol63F6EQ&list=PLJduK3kNxbUY)  
+- [Aula 38 – Zabbix x New Relic x Datadog x Prometheus: comparação e integração](https://www.youtube.com/watch?v=lCC64iXoq74&list=PLJduK3kNxbUY)  
+- [Aula 39 – Data Observability: métricas, linhagem e ferramentas](https://www.youtube.com/watch?v=tRf2_bHggu8&list=PLJduK3kNxbUY)  
+- [Aula 40 – Observabilidade na prática: acessos anormais de madrugada no JBoss](https://www.youtube.com/watch?v=dyolaeOgOP8&list=PLJduK3kNxbUY)  
+
+*Replicação e alta disponibilidade*
+- [Aula 47 – Replicação por dentro: WAL, backup full, incrementais e split-brain](https://www.youtube.com/watch?v=QLINiGzj5cY&list=PLJduK3kNxbUY)  
+- [Aula 48 – Log shipping x streaming: latência, RPO, failover e failback](https://www.youtube.com/watch?v=nl3nCJ2iUKg&list=PLJduK3kNxbUY)  
+- [Aula 49 – Criando uma réplica com pg_basebackup: provando que é só leitura](https://www.youtube.com/watch?v=XwDYcuta8DQ&list=PLJduK3kNxbUY)  
+- [Curso de PostgreSQL Replicação 07 -  Catálogo pg stat replication](https://www.youtube.com/watch?v=1jf5DgiL9A8&list=PLJduK3kNxbUY)  
+- [Aula 51 – Réplica fora do ar e réplica síncrona: o que acontece com o primário](https://www.youtube.com/watch?v=wvbYRaL7_10&list=PLJduK3kNxbUY)  
+- [Aula 52 – Alta disponibilidade: janela de inconsistência, DNS e failover](https://www.youtube.com/watch?v=AwkQCTZyyXU&list=PLJduK3kNxbUY)  
+- [Aula 53 – Failover manual: promover a réplica, timeline e que ficou para trás](https://www.youtube.com/watch?v=c7_klZschnw&list=PLJduK3kNxbUY)  
+- [Aula 54 – Split brain: dois masters ao mesmo tempo e por que usar testemunha](https://www.youtube.com/watch?v=Ym4PphgMjCE&list=PLJduK3kNxbUY)  
+- [Aula 55 – Pool de conexões e pgpool: trocar o banco sem derrubar a aplicação](https://www.youtube.com/watch?v=gOi6fsEUoFU&list=PLJduK3kNxbUY)  
+- [Curso de PostgreSQL Replicação 19 - Usando o Switchover](https://www.youtube.com/watch?v=Yo_BKYsYhJQ&list=PLJduK3kNxbUY)  
+- [Curso de PostgreSQL Replicação 11 - Usando o pg rewind](https://www.youtube.com/watch?v=d0LBfmaY3Jo&list=PLJduK3kNxbUY)  
+- [Curso de PostgreSQL Replicação 21 - Daemon Repmgrd](https://www.youtube.com/watch?v=InkMxVbeuAs&list=PLJduK3kNxbUY)  
+
+*Escala, nuvem e entrega*
+- [Aula 59 – Como escalar um banco: scale up, scale out, partição e réplica](https://www.youtube.com/watch?v=6QLbhnJ7U70&list=PLJduK3kNxbUY)  
+- [Aula 60 – Particionamento: tablespace e partição por hash, lista e intervalo](https://www.youtube.com/watch?v=nAXIxMJbE8U&list=PLJduK3kNxbUY)  
+- [Aula 61 – Tabelas particionadas por lista: o custo dos índices](https://www.youtube.com/watch?v=rVtx3upHjWY&list=PLJduK3kNxbUY)  
+- [Aula 62 – Multi-tenancy em banco de dados: banco, schema ou partição](https://www.youtube.com/watch?v=2nMMmqMHS04&list=PLJduK3kNxbUY)  
+- [Aula 63 – Banco na nuvem e FinOps: latência e custo](https://www.youtube.com/watch?v=Cda9bu9hlSM&list=PLJduK3kNxbUY)  
+- [Aula 64 – Banco de dados e CI/CD: versionar a estrutura](https://www.youtube.com/watch?v=BvWvrZrSaNQ&list=PLJduK3kNxbUY)  
+- [Aula 65 – O futuro do DBRE: tendências, livros e certificações](https://www.youtube.com/watch?v=bd6j0-8U9nE&list=PLJduK3kNxbUY)  
+
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
 
 ---
