@@ -9,8 +9,8 @@
 A Aula 03 explica WAL e PITR **em conceito**, com diagramas, sem
 demonstração prática. Este roteiro é **opcional**: fica como material de
 estudo e apoio para quem quiser ver o PITR funcionando, por conta própria,
-depois da aula. Ele não faz parte de nenhum `make conferir`, não é avaliado
-e **não mexe** no banco dos labs.
+depois da aula. No passo a passo ele é a etapa 11, **extra** (não conta), e
+**não mexe** no banco dos labs.
 
 **Pré-requisito:** o Lab 1 concluído (`make conferir l=1`). Faltou? Rode
 `make gabarito l=1`. Precisa de ~1 GB livre de disco.
@@ -263,6 +263,17 @@ O mesmo número de transferências da seção D.4, **incluindo as 50 feitas
 depois do backup**, e o extrato de volta, com as quatro invariantes
 fechando. A perda foi zero, porque o ponto bom estava num segmento já
 arquivado.
+
+Guarde o registro da recuperação fora da pasta da demonstração (é ele que o
+`make conferir e=11` olha):
+
+<!-- rodar: bash-producao -->
+```bash
+cp /var/lib/postgresql/pitr_demo/recuperado.log /backup/pitr_demo.log
+```
+
+🖥️ Numa outra janela do **seu terminal**: `make conferir e=11` (é a etapa
+**extra**: não conta).
 
 ---
 

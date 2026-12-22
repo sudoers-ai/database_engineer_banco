@@ -37,3 +37,13 @@ sql_v() { [ "$(sql "$1" "${2:-banco_sudoers}")" = "t" ]; }
 
 # comando dentro do container, como usuario postgres
 no_container() { docker exec -u postgres "$CONTAINER" bash -c "$1" 2>/dev/null; }
+
+# ------------------------------------------------------ cada ✅ e cada ❌
+# usados pelo make conferir (etapas e chamados); a primeira falha vira o resumo
+FALHAS=""
+N_FALHAS=0
+N_AVISOS=0
+passou()   { ok "$*"; }
+falhou()   { erro "$*"; N_FALHAS=$((N_FALHAS + 1)); [ -n "$FALHAS" ] || FALHAS="$*"; }
+lembrete() { aviso "$*"; N_AVISOS=$((N_AVISOS + 1)); }
+existe()   { docker exec "$CONTAINER" test -e "$1" 2>/dev/null; }

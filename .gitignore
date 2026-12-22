@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 *.log
 .DS_Store
+# chamados do dia a dia: o estado e os arquivos do aluno
+.cenarios/
+chamados/
 # as entregas do aluno nao vao para o git (entregue como o instrutor pedir)
 entregas/*
 !entregas/README.md
