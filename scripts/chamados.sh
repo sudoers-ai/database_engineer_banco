@@ -38,6 +38,7 @@ base_modelo() {
   versao=$(cat $arquivos | cksum | tr -d ' ')
   [ "$(sql "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = 'cham_modelo'" postgres)" = "$versao" ] && return 0
   q postgres <<'SQL' || return 1
+SET client_min_messages = warning;
 DROP DATABASE IF EXISTS cham_modelo WITH (FORCE);
 CREATE DATABASE cham_modelo;
 SQL
