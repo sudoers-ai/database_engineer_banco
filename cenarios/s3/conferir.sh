@@ -35,7 +35,7 @@ docker exec "$CONTAINER" bash -c '
   echo "$falhas $total"' </dev/null > "$resultado" &
 app=$!
 
-saida=$(timeout 120 docker exec -u postgres -e BANCO="$DB" "$CONTAINER" bash /repo/chamados/s3.sh </dev/null 2>&1); rc=$?
+saida=$(com_limite docker exec -u postgres -e BANCO="$DB" "$CONTAINER" bash /repo/chamados/s3.sh </dev/null 2>&1); rc=$?
 sleep 1
 docker exec "$CONTAINER" touch /tmp/cham_s3.fim </dev/null
 wait "$app"
@@ -44,7 +44,9 @@ docker exec "$CONTAINER" rm -f /tmp/cham_s3.fim </dev/null
 read -r falhas total < "$resultado"
 rm -f "$resultado"
 
-if [ "$rc" = 0 ]; then passou "o script terminou sem erro"
+if [ "$rc" = 124 ]; then
+  falhou "o seu script não terminou em $LIMITE_SCRIPT s: há um laço ou uma espera sem fim? Ele continua rodando no servidor: corrija o arquivo e rode make consertar"
+elif [ "$rc" = 0 ]; then passou "o script terminou sem erro"
 else falhou "o seu script terminou com erro: $(printf '%s\n' "$saida" | grep . | tail -1 | cut -c1-120)"; fi
 
 if [ "${total:-0}" -gt 0 ] && [ "${falhas:-1}" = 0 ]; then

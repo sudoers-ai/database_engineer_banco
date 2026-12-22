@@ -6,14 +6,18 @@ resumo_sql="SELECT (SELECT count(*) FROM banco.clientes) || ',' || (SELECT count
 
 # roda o script do aluno dentro do servidor: rodar BANCO PASTA
 rodar_backup() {
-  timeout 120 docker exec -u postgres -e BANCO="$1" -e DESTINO="$2" "$CONTAINER" bash /repo/chamados/j3.sh </dev/null 2>&1
+  com_limite docker exec -u postgres -e BANCO="$1" -e DESTINO="$2" "$CONTAINER" bash /repo/chamados/j3.sh </dev/null 2>&1
 }
 
 if [ ! -f "$script" ]; then
   falhou "não encontrei $script (abra o chamado de novo: make cenario c=j3)"
 else
   docker exec "$CONTAINER" rm -rf "$PASTA_BACKUP/prova" "$PASTA_BACKUP/falha" </dev/null
-  if saida=$(rodar_backup "$DB" "$PASTA_BACKUP/prova"); then
+  saida=$(rodar_backup "$DB" "$PASTA_BACKUP/prova"); rc=$?
+  if [ "$rc" = 124 ]; then
+    falhou "o script não terminou em $LIMITE_SCRIPT s: há um laço ou uma espera sem fim? Ele continua rodando no servidor: corrija o arquivo e rode make consertar"
+    return 0
+  elif [ "$rc" = 0 ]; then
     passou "o script roda sem erro com o banco bom"
   else
     falhou "o script falhou com o banco bom: $(printf '%s\n' "$saida" | tail -1)"
@@ -39,7 +43,10 @@ else
   fi
 
   # a falha precisa aparecer: um banco que não existe
-  if saida=$(rodar_backup cham_j3_nao_existe "$PASTA_BACKUP/falha"); then
+  saida=$(rodar_backup cham_j3_nao_existe "$PASTA_BACKUP/falha"); rc=$?
+  if [ "$rc" = 124 ]; then
+    falhou "com um banco que não existe, o script não terminou em $LIMITE_SCRIPT s: quando a cópia falha, ele tem de terminar com erro. Ele continua rodando no servidor: corrija o arquivo e rode make consertar"
+  elif [ "$rc" = 0 ]; then
     falhou "com um banco que não existe, o script terminou como se tivesse dado certo"
   elif printf '%s\n' "$saida" | grep -qw "OK"; then
     falhou "o script falha, mas continua dizendo OK"

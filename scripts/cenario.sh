@@ -143,6 +143,7 @@ conferir() {
   if ! sql_v "SELECT true" "$DB"; then
     echo; echo -e "${R}❌ Ainda não: o banco $DB não existe mais. Abra o chamado de novo: make cenario c=$c${F}"; exit 1
   fi
+  OPCOES_SQL="-c statement_timeout=${LIMITE_SQL}s"
   . "cenarios/$c/conferir.sh"
   echo
   if [ -n "$FALHAS" ]; then echo -e "${R}❌ Ainda não: $FALHAS${F}"; exit 1; fi

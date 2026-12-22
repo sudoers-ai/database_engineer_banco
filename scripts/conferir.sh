@@ -95,7 +95,9 @@ etapa_2() {
   if ! modelo_ok; then falhou "o modelo não existe (seção 1.4)"; return; fi
   auditoria_ok banco_sudoers "produção"
 
-  r=$(docker exec -i "$CONTAINER" psql -X -q -U sudoers -d banco_sudoers 2>&1 <<'EOF' | grep -o 'RESULTADO:[a-z]*' | head -1
+  # com limite de tempo: a função é a que está no seu banco, e pode ter um laço sem fim
+  r=$(docker exec -i -e PGOPTIONS="-c statement_timeout=${LIMITE_SQL}s" "$CONTAINER" \
+      psql -X -q -U sudoers -d banco_sudoers 2>&1 <<'EOF' | grep -oE 'RESULTADO:[a-z]*|statement timeout' | head -1
 DO $$
 DECLARE a bigint; b bigint; s0 numeric; s1 numeric; id1 bigint; id2 bigint; k uuid := gen_random_uuid();
 BEGIN
@@ -123,6 +125,7 @@ EOF
     RESULTADO:idempotencia) falhou "a mesma chave transferiu duas vezes (ou o saldo não bateu) (seção 1.5)" ;;
     RESULTADO:saldo)        falhou "a transferência sem saldo foi aceita (seção 1.5)" ;;
     RESULTADO:rollback)     falhou "a transferência recusada deixou o saldo alterado (seção 1.5)" ;;
+    "statement timeout")    falhou "banco.transferir não terminou em $LIMITE_SQL s: há um laço sem fim na função? (seção 1.5)" ;;
     *)                      falhou "não consegui testar a transferência (rode 02_transferencia.sql de novo, seção 1.5)" ;;
   esac
 }

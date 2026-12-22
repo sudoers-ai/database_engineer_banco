@@ -21,10 +21,12 @@ precisa_banco() {
   echo -e "  ${R}❌${F} o banco não está no ar. Rode: make subir"; exit 1
 }
 
+# opções de conexão do psql; o make conferir põe aqui o limite de tempo
+OPCOES_SQL=""
 # SQL pela entrada padrão, como administrador, parando no primeiro erro
-q()    { docker exec -i "$CONTAINER" psql -X -q -At -v ON_ERROR_STOP=1 -U sudoers -d "${1:-$DB}"; }
+q()    { docker exec -i -e PGOPTIONS="$OPCOES_SQL" "$CONTAINER" psql -X -q -At -v ON_ERROR_STOP=1 -U sudoers -d "${1:-$DB}"; }
 # o mesmo, conectado como outro usuário (as configurações dele valem)
-como() { docker exec -i "$CONTAINER" psql -X -q -At -v ON_ERROR_STOP=1 -U "$1" -d "$DB"; }
+como() { docker exec -i -e PGOPTIONS="$OPCOES_SQL" "$CONTAINER" psql -X -q -At -v ON_ERROR_STOP=1 -U "$1" -d "$DB"; }
 # uma consulta no banco do chamado: o valor, ou verdadeiro/falso
 val() { sql "$1" "$DB"; }
 sim() { [ "$(val "$1")" = t ]; }
@@ -127,7 +129,7 @@ auditoria_fecha() { sim "SELECT bool_and(ok) FROM banco.auditoria()"; }
 # tudo numa transação que é desfeita no fim
 transferencia_certa() {
   local r
-  r=$(docker exec -i "$CONTAINER" psql -X -q -U sudoers -d "$DB" 2>&1 <<'SQL' | grep -o 'RESULTADO:[a-z]*' | head -1
+  r=$(docker exec -i -e PGOPTIONS="$OPCOES_SQL" "$CONTAINER" psql -X -q -U sudoers -d "$DB" 2>&1 <<'SQL' | grep -oE 'RESULTADO:[a-z]*|statement timeout' | head -1
 DO $$
 DECLARE a bigint; b bigint; s0 numeric; s1 numeric; id1 bigint; id2 bigint; k uuid := gen_random_uuid();
 BEGIN
@@ -150,5 +152,6 @@ BEGIN
 END $$;
 SQL
 )
+  [ "$r" != "statement timeout" ] || falhou "banco.transferir não terminou em $LIMITE_SQL s: há um laço sem fim na função?"
   [ "$r" = RESULTADO:ok ]
 }
