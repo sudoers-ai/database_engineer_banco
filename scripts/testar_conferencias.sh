@@ -103,6 +103,26 @@ vale "com as linhas de tabela sem a barra no fim" $COM_ENTREGA
 STATUS=$(alvo status)
 case "$STATUS" in *"10 de 10"*"Chamados do dia a dia"*) passa "status: inteiro, 10 de 10" ;; *) fal "make status não mostra 10 de 10 com os chamados" ;; esac
 
+echo; echo "  Número de etapa torto"
+for x in 01 1.0 +2 1e0; do
+  if saida=$(alvo conferir e="$x"); then fal "conferir: e=$x deu etapa conferida"
+  else
+    case "$saida" in
+      *"uso: make conferir"*) passa "conferir: e=$x é recusado com o uso certo" ;;
+      *) fal "conferir: e=$x sem a linha de uso: $(printf '%s\n' "$saida" | grep . | tail -1)" ;;
+    esac
+  fi
+done
+# numa cópia dos scripts, uma etapa entra na lista sem a sua função de conferência
+copia=$(mktemp -d)
+cp -a scripts "$copia/"
+sed -i "s/^ETAPAS='/&12|0|extra|Etapa sem conferência\n/" "$copia/scripts/etapas.sh"
+if saida=$(bash "$copia/scripts/conferir.sh" etapa 12 2>&1 | limpo); then fal "conferir: etapa sem função de conferência passou"
+elif printf '%s\n' "$saida" | grep -q '❌.*não sabe conferir a etapa 12'; then
+  passa "conferir: etapa sem função de conferência reprova"
+else fal "conferir: etapa sem função: $(printf '%s\n' "$saida" | grep . | tail -1)"; fi
+rm -rf "$copia"
+
 echo; echo "  Laço sem fim (os limites de tempo)"
 export LIMITE_SQL=5 LIMITE_SCRIPT=10
 mkdir -p chamados

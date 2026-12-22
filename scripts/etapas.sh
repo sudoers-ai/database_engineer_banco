@@ -17,7 +17,8 @@ ETAPAS='1|1|conta|O seu modelo e a transferência
 10|3|conta|O checklist e o ADR revisado
 11|0|extra|Recuperação até um instante (PITR)'
 
-campo_etapa() { printf '%s\n' "$ETAPAS" | awk -F'|' -v e="$1" -v c="$2" '$1 == e { print $c }'; }
+# o número é comparado como TEXTO: como número, "01", "1.0", "+2" e "1e0" casariam
+campo_etapa() { printf '%s\n' "$ETAPAS" | etapa="$1" awk -F'|' -v c="$2" '$1 "" == ENVIRON["etapa"] { print $c }'; }
 numeros_etapas() { printf '%s\n' "$ETAPAS" | cut -d'|' -f1; }
 roteiro_lab() {
   case "$1" in

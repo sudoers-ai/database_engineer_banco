@@ -308,7 +308,11 @@ if ! no_ar; then
   echo; erro "o banco não está no ar. Rode: make subir"; echo; exit 1
 fi
 
-for e in $lista; do "etapa_$e"; done
+for e in $lista; do
+  # uma etapa da lista sem conferência escrita é falta, nunca "etapa conferida"
+  if declare -F "etapa_$e" >/dev/null; then "etapa_$e"
+  else falhou "o make conferir não sabe conferir a etapa $e (defeito do curso: avise o instrutor)"; fi
+done
 
 roteiro=$(roteiro_lab "$lab")
 if [ "$modo" = etapa ]; then
