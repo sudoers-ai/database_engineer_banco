@@ -128,7 +128,7 @@ Table exemplo {
   indexes {
     (outra_id, criado_em)            // índice composto
   }
-  Note: 'regras que o DBML não desenha (CHECK) podem ir em notas'
+  Note: 'regra em nota é documentação: não vira CHECK no export'
 }
 ```
 

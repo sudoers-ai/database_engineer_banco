@@ -65,7 +65,7 @@ usam só PostgreSQL.
 |---|---|---|---|
 | 0–15 | 1.1 | `make subir`; leitura do enunciado em voz alta | as simplificações didáticas: deixe claro que é um banco de brinquedo |
 | 15–55 | 1.2 | duplas desenham no dbdiagram.io; aos 40 min, comparam com a referência | circule perguntando "onde está o extrato?" e "o que impede duas vezes?" |
-| 55–90 | 1.3–1.6 | export, revisão (o que falta), `01`, `02`, `03` | o export não gera `CHECK`: é o gancho para "o banco garante a regra" |
+| 55–90 | 1.3–1.6 | export, revisão (o que falta), `01`, `02`, `03` | a regra anotada em `Note` não vira `CHECK` no export: é o gancho para "o banco garante a regra" |
 | 90–125 | 1.7–1.8 | restrições, `UPDATE 0`, rollback, idempotência, duas janelas | o `UPDATE 0` é o momento "uau": deixe a turma sentir os 100 reais sumindo |
 | 125–160 | 1.9 | `EXPLAIN ANALYZE` antes e depois, ordem do índice composto, extrato com saldo | números variam por máquina: compare a ordem de grandeza |
 | 160–180 | 1.10 | ADR + `make conferir l=1` | o ADR pode terminar em casa; o conferir, não |

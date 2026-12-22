@@ -23,7 +23,7 @@ estão explicados em
 * [ ] Li os requisitos R1 a R10 e os padrões de acesso P1 a P4
 * [ ] Desenhei o meu modelo no dbdiagram.io e salvei em `entregas/meu_modelo.dbml`
 * [ ] Comparei com o modelo de referência e respondi às 5 perguntas
-* [ ] Exportei o meu SQL e vi o que o export não gera (`CHECK`, função)
+* [ ] Exportei o meu SQL e vi o que ficou de fora (a regra anotada em `Note` não vira `CHECK`, e a função não sai)
 * [ ] Rodei `01_schema.sql`, `02_transferencia.sql` e `03_carga.sql`
 * [ ] A auditoria mostrou 4 `t`
 * [ ] Vi as restrições recusarem saldo negativo, origem = destino e conta inexistente
