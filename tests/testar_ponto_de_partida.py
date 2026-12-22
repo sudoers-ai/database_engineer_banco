@@ -70,6 +70,8 @@ def arquivo_sql(e, nome):
     elif nome == "02_transferencia.sql":
         e["funcs"] = True
     elif nome == "03_carga.sql":
+        if os.environ.get("CORTA_CARGA"):
+            sys.exit(3)
         e["dados"] = True
     elif nome == "04_indices.sql":
         e["idx"] = True
@@ -180,6 +182,12 @@ def psql(args, entrada):
         if "count(*) >= 3" in q:
             sim(e["papeis"])
         responde("7" if e["papeis"] else "0")
+    if "to_regclass('banco.lancamentos') IS NULL" in q:
+        sim(e["schema"] and e["funcs"] and not e["lanc"])
+    if "FROM banco.transferencias" in q:
+        if not e["schema"]:
+            sys.exit(1)
+        sim(e["dados"])
     if "to_regprocedure" in q:
         sim(e["funcs"])
     if "to_regclass('banco.vw_atendimento_transferencias')" in q:
@@ -384,6 +392,10 @@ class Curso:
     def regra_tls(self):         # secao 2.10, o fim
         self.servidor('sed -i "1i hostnossl all all all reject" "$PGDATA/pg_hba.conf"')
 
+    def incidente(self):         # secao 2.4
+        rc, saida = self.rodar(["docker", "exec", "dbb_producao", "psql", "-c", "DROP TABLE banco.lancamentos"])
+        confere(rc == 0, "o passo do aluno falhou: o incidente: " + saida[-300:])
+
     def renda(self):             # secao 2.11
         self.servidor("openssl rand -base64 32 > /cofre/chave_campos")
         p = subprocess.run(["docker", "exec", "-i", "dbb_producao", "psql"], cwd=self.repo, env=self.env,
@@ -522,7 +534,124 @@ def limpar_zera(c):
     contam(c, [2, 4, 5, 6], "para quem fez depois do make limpar")
 
 
-CASOS = [caiu_no_meio, caiu_no_lab3, status_e_prerequisitos, proximo_passo, lab2_pela_metade,
+def aviso_antes(c):
+    for l, etapas in (("1", "a etapa 2 deixa de contar"), ("2", "as etapas 4, 5 e 6 deixam de contar"),
+                      ("3", "a etapa 9 deixa de contar")):
+        saida = c.make("ponto-de-partida", "l=" + l)[1]
+        confere(etapas in saida, "l=%s: não avisa que %s" % (l, etapas))
+        passo = saida.find("▶")
+        confere(0 <= saida.find(etapas) < passo, "l=%s: o aviso não vem antes de restaurar" % l)
+    c.make("limpar", "SIM=1")
+    saida = c.make("ponto-de-partida", "l=3")[1]
+    confere("as etapas 2, 4, 5, 6 e 9 deixam de contar" in saida, "l=3 do zero: não lista as cinco etapas")
+    saida = c.make("ponto-de-partida", "l=3")[1]
+    confere("deixa" not in saida, "sem nada a restaurar, não há aviso")
+
+
+def status_diz_o_motivo(c):
+    confere(c.make("ponto-de-partida", "l=2")[0] == 0, "make ponto-de-partida l=2 falhou")
+    linhas = dict((int(m.group(1)), l) for l in c.make("status")[1].splitlines()
+                  for m in [re.search(r"(?:✅|⬜)\s+etapa (\d+)", l)] if m)
+    for e, l in sorted(linhas.items()):
+        confere(("restaurada pela Liga, não conta" in l) == (e in (2, 4, 5, 6)),
+                "status: motivo errado na etapa %d: %s" % (e, l.strip()))
+
+
+def seta(c):
+    return next((l.strip() for l in c.make("status")[1].splitlines() if "➡️" in l or "🏁" in l), "")
+
+
+def status_depois_de_restaurar(c):
+    confere("Lab 1" in seta(c), "sem nada feito, o status manda para o Lab 1")
+    for l, lab in (("1", "Lab 2"), ("2", "Lab 3"), ("3", "Lab 3")):
+        confere(c.make("ponto-de-partida", "l=" + l)[0] == 0, "make ponto-de-partida falhou")
+        linha = seta(c)
+        confere(lab in linha and "começo da trilha" not in linha,
+                "status depois de l=%s: deveria mandar para o %s: %s" % (l, lab, linha))
+
+
+def ultima(saida):
+    linhas = [l.strip() for l in saida.splitlines() if l.strip()]
+    linhas = [l for l in linhas if not re.match(r"make(\[\d+\])?: (\*\*\*|Entering|Leaving)", l)]
+    return linhas[-1][:300] if linhas else ""     # como a Jornada: os 300 primeiros
+
+
+def o_que_dizem_as_falhas(c):
+    sem_modelo = c.make("conferir", "e=4")[1]
+    confere("Só para quem faltou: make ponto-de-partida l=1 (o que a Liga restaura não conta)" in ultima(sem_modelo),
+            "e=4 sem modelo: a última linha não diz o que falta: " + ultima(sem_modelo))
+    confere("entre parênteses" in ultima(c.make("conferir", "e=2")[1]),
+            "falha com seção: a última linha deveria apontar a seção")
+    confere(c.make("ponto-de-partida", "l=1")[0] == 0, "make ponto-de-partida l=1 falhou")
+    fim = ultima(c.make("conferir", "e=2")[1])
+    for trecho in ("a etapa 2 não conta", "make limpar, que apaga tudo", "refaça desde o Lab 1"):
+        confere(trecho in fim, "etapa restaurada: a última linha não diz %r: %s" % (trecho, fim))
+    confere("parênteses" not in fim, "etapa restaurada: a última linha fala de parênteses: " + fim)
+
+
+def depois_do_incidente(c, copia, l, caiu=False):
+    c.lab1()
+    confere(c.passa(2), "a etapa 2 deveria passar para quem fez o Lab 1")
+    c.servidor("mkdir -p /backup/dumps; pg_dumpall --globals-only -f /backup/dumps/globais.sql")
+    if copia:
+        c.copia_isolada()
+    c.incidente()
+    if caiu:
+        confere(c.make("ponto-de-partida", "l=" + l, CORTA_CARGA="1")[0] != 0, "o corte na carga deveria falhar")
+    rc, saida = c.make("ponto-de-partida", "l=" + l)
+    confere(rc == 0, "l=%s depois do incidente falhou: %s" % (l, saida[-300:]))
+    confere("etapa 2 deixa" not in saida and "etapas 2" not in saida, "avisa que a etapa 2 dele deixa de contar")
+    contam(c, [2], "para quem fez o Lab 1 e pediu l=%s depois do incidente" % l)
+    c.copia_isolada()      # a copia feita depois nao vale a recuperacao que ele nao fez
+    nao_contam(c, [4], "sem a recuperação dele (l=%s depois do incidente)" % l)
+
+
+def incidente_antes_da_copia(c):
+    depois_do_incidente(c, False, "1")
+
+
+def incidente_com_a_copia(c):
+    depois_do_incidente(c, True, "1")
+
+
+def incidente_e_l2(c):
+    depois_do_incidente(c, False, "2")
+    nao_contam(c, [5, 6], "para quem não fez o resto do Lab 2")
+
+
+def incidente_e_corte(c):
+    depois_do_incidente(c, True, "1", caiu=True)
+
+
+def sem_a_carga(c):
+    c.sql("labs/1_modelagem/sql/01_schema.sql")
+    c.sql("labs/1_modelagem/sql/02_transferencia.sql")
+    c.incidente()
+    confere(c.make("ponto-de-partida", "l=1")[0] == 0, "l=1 sem a carga falhou")
+    nao_contam(c, [2], "para quem não tinha feito a carga")
+
+
+def corte_de_quem_ja_passava(c):
+    for f in ("01_schema", "02_transferencia", "03_carga"):     # sem os indices
+        c.sql("labs/1_modelagem/sql/%s.sql" % f)
+    confere(c.make("ponto-de-partida", "l=1", CORTA_CARGA="1")[0] != 0, "o corte na carga deveria falhar")
+    confere(c.make("ponto-de-partida", "l=1")[0] == 0, "rodar de novo falhou")
+    contam(c, [2], "para quem já passava antes de uma restauração cortada")
+
+
+def textos_avisam(c):
+    for arq, titulo in (("README.md", "**Faltou numa aula?**"), ("docs/faq.md", "### Faltei numa aula")):
+        with open(os.path.join(RAIZ, arq), encoding="utf-8") as fh:
+            trecho = fh.read().split(titulo, 1)[1][:900]
+        trecho = " ".join(trecho.replace("\n>", "\n").split())
+        for frase in ("deixa de contar", "Com `l=1`, a etapa 2", "com `l=2`, as etapas 2, 4, 5 e 6",
+                      "com `l=3`, as etapas 2, 4, 5, 6 e 9"):
+            confere(frase in trecho, "%s: o aviso não diz %r" % (arq, frase))
+
+
+CASOS = [aviso_antes, status_diz_o_motivo, status_depois_de_restaurar, o_que_dizem_as_falhas,
+         incidente_antes_da_copia, incidente_com_a_copia, incidente_e_l2, incidente_e_corte, sem_a_carga,
+         corte_de_quem_ja_passava, textos_avisam, caiu_no_meio, caiu_no_lab3, status_e_prerequisitos, proximo_passo, lab2_pela_metade,
          so_faltou_a_6, parou_no_incidente, fez_tudo, limpar_zera]
 
 

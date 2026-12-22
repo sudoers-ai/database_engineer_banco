@@ -359,6 +359,11 @@ make status      # onde eu parei?
 > **Faltou numa aula?** Com `make ponto-de-partida l=1` a Liga restaura o
 > banco do fim do Lab 1 para você seguir (`l=2`, o do fim do Lab 2). Leia o roteiro que você perdeu mesmo assim: as perguntas dele
 > caem na apresentação do Lab 3.
+>
+> Antes de rodar, saiba: o que a Liga restaura por você deixa de contar. Com
+> `l=1`, a etapa 2 (depois do incidente do Lab 2, a 4 no lugar dela); com
+> `l=2`, as etapas 2, 4, 5 e 6; com `l=3`, as etapas 2, 4, 5, 6 e 9. O que
+> você já tinha feito continua contando.
 
 ---
 

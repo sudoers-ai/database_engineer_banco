@@ -145,7 +145,7 @@ etapa_3() {
 }
 
 etapa_4() {
-  modelo_ok || { falhou "o modelo do Lab 1 não existe. Quem faltou: make ponto-de-partida l=1"; return; }
+  modelo_ok || { falhou "o modelo do Lab 1 não existe. Só para quem faltou: make ponto-de-partida l=1 (o que a Liga restaura não conta)"; return; }
   existe /backup/dumps/globais.sql && passou "usuários e senhas: /backup/dumps/globais.sql" \
     || falhou "falta /backup/dumps/globais.sql (seção 2.2)"
   if sql_v "SELECT true" banco_restaurado; then
@@ -293,7 +293,7 @@ do_ponto_de_partida() {
   [ "$modo" != banco ] && no_container "grep -qx $1 $MARCA" || return 0
   local l
   l=$(campo_etapa "$1" 2)
-  local msg="o banco do Lab $l foi restaurado pela Liga: a etapa $1 não conta. Para ela contar, rode make limpar e faça o Lab $l"
+  local msg="o banco do Lab $l foi restaurado pela Liga: a etapa $1 não conta. Para ela contar, rode make limpar, que apaga tudo (banco, backups e chaves), e refaça desde o Lab 1"
   if [ "$modo" = lab ]; then lembrete "$msg"; else falhou "$msg"; fi
 }
 
@@ -346,11 +346,15 @@ else
 fi
 
 # Quando falha, a ÚLTIMA linha é a do resultado: é ela que a Jornada mostra ao
-# aluno. Os lembretes (⚠️) ficam acima, junto dos itens.
+# aluno. Se a falta não aponta uma seção do roteiro, a linha é a própria falta.
+# Os lembretes (⚠️) ficam acima, junto dos itens.
 echo
 if [ "$N_FALHAS" -gt 0 ]; then
   [ "$N_FALHAS" = 1 ] && itens="1 item" || itens="$N_FALHAS itens"
-  echo -e "${R}${itens} a corrigir.${F} O texto entre parênteses diz qual seção do roteiro resolve ($roteiro)."
+  case "$FALHAS" in
+    *"seção "*|*"seções "*) echo -e "${R}${itens} a corrigir.${F} O texto entre parênteses diz qual seção do roteiro resolve ($roteiro)." ;;
+    *) echo -e "${R}${itens} a corrigir.${F} ${FALHAS^}" ;;
+  esac
   echo; exit 1
 fi
 if [ "$N_AVISOS" -gt 0 ]; then

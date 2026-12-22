@@ -9,10 +9,11 @@
 #   scripts/ponto_de_partida.sh 3   + perfis, visao do atendimento
 #
 # Cada lab so e restaurado se ainda nao foi feito: pode rodar de novo, mesmo
-# depois de cair no meio. ANTES de mexer no banco, o script anota em
-# /cofre/ponto_de_partida as etapas sem entregavel (2, 4, 5, 6 e 9) que ainda
-# nao passavam: elas nao contam no make conferir nem no make status. O que
-# ja passava continua contando.
+# depois de cair no meio. ANTES de mexer no banco, o script avisa quais etapas
+# sem entregavel (2, 4, 5, 6 e 9) deixam de contar e as anota em
+# /cofre/ponto_de_partida: elas nao contam no make conferir nem no make status.
+# O que o aluno ja tinha feito continua contando: o que passava fica anotado em
+# /cofre/ponto_de_partida_suas, e no incidente do Lab 2 a etapa 2 segue dele.
 # ==========================================================================
 set -euo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh
@@ -46,22 +47,51 @@ lab1_feito || r1=1
 if [ "$l" -ge 2 ] && { [ -n "$r1" ] || ! lab2_feito; }; then r2=1; fi
 if [ "$l" = 3 ] && { [ -n "$r1" ] || ! lab3_feito; }; then r3=1; fi
 
-# das etapas do que sera restaurado, as que ainda nao passam
-faltam=""
-falta() { passa "$1" || faltam="$faltam $1"; }
-[ -z "$r1" ] || falta 2
+# depois do incidente do Lab 2 o extrato some, mas a carga e as funcoes que o
+# aluno criou continuam la: a etapa 2 ja era dele
+depois_do_incidente() {
+  sql_v "SELECT to_regclass('banco.lancamentos') IS NULL
+         AND to_regprocedure('banco.transferir(uuid,bigint,bigint,numeric,text)') IS NOT NULL
+         AND to_regprocedure('banco.auditoria()') IS NOT NULL" &&
+  [ "$(sql "SELECT count(*) >= 400000 FROM banco.transferencias")" = t ]
+}
+incidente=""
+if [ -n "$r1" ] && depois_do_incidente; then incidente=1; fi
+
+# das etapas do que sera restaurado: as que ainda nao passam deixam de contar; as
+# que passam ficam anotadas como do aluno, para um corte no meio nao as tirar
+SUAS="${MARCA}_suas"
+faltam=""; suas=""
+falta() {
+  no_container "grep -qx $1 $MARCA $SUAS" && return      # ja decidida antes
+  if passa "$1"; then suas="$suas $1"; else faltam="$faltam $1"; fi
+}
+if [ -n "$incidente" ]; then suas=" 2"; elif [ -n "$r1" ]; then falta 2; fi
 [ -z "$r2" ] || { falta 4; falta 5; falta 6; }
 [ -z "$r3" ] || falta 9
 # recriar o Lab 1 devolve a producao de quem parou depois do incidente do Lab 2:
 # a etapa 4 passaria sem a recuperacao dele
-if [ -n "$r1" ] && [ -z "$r2" ] && existe /backup/dumps/globais.sql && sql_v "SELECT true" banco_restaurado; then
-  falta 4
+if [ -n "$r1" ] && [ -z "$r2" ]; then
+  if [ -n "$incidente" ] || { existe /backup/dumps/globais.sql && sql_v "SELECT true" banco_restaurado; }; then
+    falta 4
+  fi
+fi
+
+# o aviso vem ANTES de qualquer mudanca no banco
+if [ -n "$faltam" ]; then
+  lista=$(echo $faltam | sed 's/ /, /g; s/\(.*\), /\1 e /')
+  case "$lista" in
+    *" e "*) deixam="as etapas $lista deixam de contar" ;;
+    *)       deixam="a etapa $lista deixa de contar" ;;
+  esac
+  echo
+  aviso "Antes de restaurar: $deixam, porque o que a Liga restaura não é trabalho seu."
 fi
 
 # gravada ANTES de restaurar: se cair no meio, ela ja esta la
-if [ -n "$faltam" ]; then
-  pg "touch $MARCA; for e in$faltam; do grep -qx \$e $MARCA || echo \$e >> $MARCA; done"
-fi
+anota() { pg "touch $1; for e in ${*:2}; do grep -qx \$e $1 || echo \$e >> $1; done"; }
+[ -z "$suas" ] || anota "$SUAS" $suas
+[ -z "$faltam" ] || anota "$MARCA" $faltam
 
 restaurado() {  # restaurado roteiro-seguinte: a despedida
   echo

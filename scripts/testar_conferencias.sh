@@ -260,6 +260,23 @@ for c in j1 j2 j3 p1 p2 p3 s1 s2 s3; do
 done
 alvo cenario c=0 >/dev/null || fal "make cenario c=0 falhou"
 
+echo; echo "  Ponto de partida depois do incidente do Lab 2, para quem fez o Lab 1"
+make --no-print-directory limpar SIM=1 >/dev/null || exit 1
+make --no-print-directory subir >/dev/null || exit 1
+for f in 01_schema 02_transferencia 03_carga 04_indices; do
+  make --no-print-directory sql f="labs/1_modelagem/sql/$f.sql" >/dev/null || fal "não apliquei o $f do Lab 1"
+done
+sql "DROP TABLE banco.lancamentos" >/dev/null
+make --no-print-directory ponto-de-partida l=1 >/dev/null || fal "make ponto-de-partida l=1 falhou depois do incidente"
+# a cópia e os usuários feitos depois: sem a proteção, a etapa 4 passaria
+docker exec -u postgres "$CONTAINER" bash -eo pipefail -c '
+mkdir -p /backup/dumps
+pg_dumpall -U sudoers --globals-only -f /backup/dumps/globais.sql
+createdb -U sudoers banco_restaurado
+pg_dump -U sudoers -d banco_sudoers -Fc | pg_restore -U sudoers -d banco_restaurado' >/dev/null || fal "não fiz a cópia isolada"
+vale "para quem fez o Lab 1 antes do incidente" 2
+nao_vale "sem a recuperação do aluno" 4
+
 echo
 echo "  $certos certos, $falhas problema(s)."
 if [ "$falhas" -gt 0 ]; then echo "❌ $falhas problema(s) nas conferências."; exit 1; fi

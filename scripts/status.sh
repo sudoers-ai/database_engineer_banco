@@ -68,7 +68,9 @@ for e in $(numeros_etapas); do
     esac
     lab_ant=$lab
   fi
-  printf '    %s  etapa %-2s  %-6s %s\n' "$(marca "$feito")" "$e" "$tipo" "$(campo_etapa "$e" 4)"
+  motivo=""
+  [[ $restauradas != *" $e "* ]] || motivo="   ${A}(restaurada pela Liga, não conta)${F}"
+  printf '    %s  etapa %-2s  %-6s %s%b\n' "$(marca "$feito")" "$e" "$tipo" "$(campo_etapa "$e" 4)" "$motivo"
   if [ "$tipo" = conta ]; then
     total=$((total + 1))
     # o próximo passo não volta a uma etapa restaurada: segue adiante
@@ -83,7 +85,12 @@ echo
 echo -e "  Etapas que contam: ${N}$feitas de $total${F}"
 bash scripts/cenario.sh listar
 
-if [ "$feitas" = 0 ]; then
+if [ "$feitas" = 0 ] && [ -n "${restauradas// /}" ] && [ "$tem_modelo" = t ]; then
+  # nada conta ainda, mas a Liga restaurou o banco: o roteiro é o do lab seguinte
+  lab=2
+  [[ $restauradas != *" 5 "* && $restauradas != *" 6 "* && $restauradas != *" 9 "* ]] || lab=3
+  echo -e "  ${N}➡️  Siga no Lab $lab:${F} $(roteiro_lab "$lab")"
+elif [ "$feitas" = 0 ]; then
   echo -e "  ${N}➡️  Você está no começo da trilha.${F} Abra o roteiro do Lab 1: labs/1_modelagem/README.md"
 elif [ -n "$proxima" ]; then
   lab=$(campo_etapa "$proxima" 2)

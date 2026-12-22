@@ -108,6 +108,11 @@ Com `make ponto-de-partida l=1` a Liga restaura o banco do fim do Lab 1 para
 você seguir. `l=2` faz o mesmo para o fim do Lab 2 (e o do Lab 1 antes, se precisar). Leia o roteiro
 perdido mesmo assim: as perguntas dele caem na apresentação.
 
+Antes de rodar, saiba: o que a Liga restaura por você deixa de contar. Com
+`l=1`, a etapa 2 (depois do incidente do Lab 2, a 4 no lugar dela); com
+`l=2`, as etapas 2, 4, 5 e 6; com `l=3`, as etapas 2, 4, 5, 6 e 9. O que você
+já tinha feito continua contando.
+
 ### Quero recomeçar um lab do zero
 
 * **Lab 1:** rode de novo, na ordem, os `make sql` das seções 1.4, 1.5, 1.6 e 1.9. O `01_schema.sql` apaga e recria o schema `banco`.
