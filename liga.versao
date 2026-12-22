@@ -1,0 +1,6 @@
+# A família de imagens da Liga Sudoers a que esta disciplina pertence.
+# Este curso usa os PRÓPRIOS dados didáticos (labs/1_modelagem/sql/03_carga.sql),
+# gerados dentro do banco; não carrega um momento da Liga. Por isso há FAMILIA e
+# não há MOMENTO. A única imagem usada é o Postgres único da família
+# (pgvector/pgvector:pg16), fixado no docker-compose.yml.
+FAMILIA=2027.1

@@ -10,7 +10,7 @@ WSL2) e **Ubuntu**. Na empresa, cinco coisas costumam travar:
 |---|---|---|
 | Falta permissão de administrador | `wsl --install` ou `sudo apt install` recusados | [o que pedir à TI](#o-que-pedir-à-ti) |
 | O Docker Desktop exige licença paga | instalação bloqueada ou proibida pela TI | Windows: [Docker Engine dentro do Ubuntu](./windows.md#opção-b--docker-engine-dentro-do-ubuntu-sem-docker-desktop). Ubuntu: o [Docker Engine](./linux.md) já é gratuito. O [Podman](#ubuntu-podman-alternativa-em-validação) está em validação |
-| O Docker Hub está bloqueado | `make preflight` para em `failed to resolve reference "docker.io/library/postgres:17"`, `Forbidden` ou `timeout` | [imagem do registro interno](#a-imagem-do-postgresql-vem-de-outro-lugar) ou [arquivo `.tar`](#sem-registro-nenhum-a-imagem-em-arquivo) |
+| O Docker Hub está bloqueado | `make preflight` para em `failed to resolve reference "docker.io/pgvector/pgvector:pg16"`, `Forbidden` ou `timeout` | [imagem do registro interno](#a-imagem-do-postgresql-vem-de-outro-lugar) ou [arquivo `.tar`](#sem-registro-nenhum-a-imagem-em-arquivo) |
 | Há proxy na saída para a internet | `git clone`, `apt` ou `docker pull` ficam sem resposta | [proxy](#proxy-corporativo) |
 | A rede inspeciona o HTTPS | `x509: certificate signed by unknown authority` | [certificado da empresa](#a-rede-inspeciona-o-https) |
 
@@ -115,7 +115,9 @@ hash -r
 
 ## A imagem do PostgreSQL vem de outro lugar
 
-A trilha usa a imagem oficial `postgres:17`, baixada do Docker Hub. Se a
+A trilha usa o PostgreSQL 16 da imagem `pgvector/pgvector:pg16` (a oficial do
+PostgreSQL com a extensão pgvector; a mesma das disciplinas da Liga), baixada do
+Docker Hub. Se a
 rede bloqueia o Docker Hub, a empresa costuma ter um **registro interno**
 (Artifactory, Nexus, Harbor, ECR) com uma cópia das imagens públicas. O
 instrutor passa o endereço.
@@ -125,13 +127,13 @@ primeira execução; se ainda não existe, rode `make ajuda` uma vez) e troque a
 linha:
 
 ```text
-IMAGEM_POSTGRES=postgres:17
+IMAGEM_POSTGRES=pgvector/pgvector:pg16
 ```
 
 pelo endereço do registro interno, por exemplo:
 
 ```text
-IMAGEM_POSTGRES=registro.suaempresa.com.br/dockerhub/library/postgres:17
+IMAGEM_POSTGRES=registro.suaempresa.com.br/dockerhub/pgvector/pgvector:pg16
 ```
 
 Não tem a linha `IMAGEM_POSTGRES` no seu `.env` (ele foi criado antes desta
@@ -143,8 +145,8 @@ Se o registro pedir login, entre uma vez:
 docker login registro.suaempresa.com.br
 ```
 
-E siga com `make preflight`. Use sempre a **versão 17**, na variante padrão
-(Debian), a mesma do Docker Hub: os roteiros e as saídas foram feitos com
+E siga com `make preflight`. Use sempre a **versão 16**, na variante Debian
+(`pg16`), a mesma do Docker Hub: os roteiros e as saídas foram feitos com
 ela. Outras variantes (`alpine`, imagens "endurecidas" da empresa) não foram
 testadas.
 
@@ -154,20 +156,20 @@ O instrutor (ou alguém com acesso ao Docker Hub) gera um arquivo com a
 imagem:
 
 ```bash
-docker pull postgres:17
-docker save postgres:17 -o postgres17.tar      # de 160 a 450 MB, conforme o Docker
+docker pull pgvector/pgvector:pg16
+docker save pgvector/pgvector:pg16 -o postgres16.tar      # de 160 a 450 MB, conforme o Docker
 ```
 
-E distribui o `postgres17.tar` (pasta compartilhada, pendrive). Cada aluno
+E distribui o `postgres16.tar` (pasta compartilhada, pendrive). Cada aluno
 carrega o arquivo:
 
 ```bash
-docker load -i postgres17.tar
-docker image ls | grep postgres                # tem que aparecer postgres 17
+docker load -i postgres16.tar
+docker image ls | grep pgvector                # tem que aparecer pgvector/pgvector pg16
 ```
 
 No Windows, copie o `.tar` para dentro do Ubuntu antes (ex.:
-`cp /mnt/c/Users/SEU_USUARIO/Downloads/postgres17.tar ~/`). Depois
+`cp /mnt/c/Users/SEU_USUARIO/Downloads/postgres16.tar ~/`). Depois
 `make preflight` usa a imagem carregada, sem acessar a internet.
 
 ---
