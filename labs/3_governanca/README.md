@@ -38,7 +38,7 @@ obedece. No fim, as equipes apresentam o trabalho dos três labs.
 
 > **Antes de tudo, no seu perfil:** 🪟 **Windows**: abra o Docker Desktop
 > (se usa) e o terminal do **Ubuntu**. 🐧 **Linux**: abra o terminal. Nos
-> dois, entre na pasta com `cd ~/database_engineer_banco`. O passo a passo
+> dois, entre na pasta com `cd ~/jornada/database_engineer_banco`. O passo a passo
 > está em [o começo de cada aula](../../README.md#o-começo-de-cada-aula-em-cada-perfil).
 
 🖥️ **No seu terminal:**
