@@ -120,6 +120,7 @@ testar-docs: ## (manutencao) sentinela dos textos: links, comandos, familia e im
 	@python3 tests/conferir_docs.py
 	@python3 tests/testar_ponto_de_partida.py
 	@python3 tests/testar_bash32.py
+	@python3 tests/testar_sem_timeout.py
 	@bash scripts/testar_docs.sh
 
 # A prova apaga o banco e refaz o seu trabalho para testar do zero: so no CI (CI=true)

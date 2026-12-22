@@ -40,11 +40,29 @@ sql() { docker exec "$CONTAINER" psql -X -q -At -U sudoers -d "${2:-banco_sudoer
 sql_v() { [ "$(sql "$1" "${2:-banco_sudoers}")" = "t" ]; }
 
 # roda um comando com o limite LIMITE_SCRIPT; devolve 124 só quando o tempo acabou
-# (um script que sai sozinho com 124 antes disso vira 1)
+# (um script que sai sozinho com 124 vira 1). O relógio é o do próprio bash: o
+# comando timeout é do GNU, e o macOS não o traz
 com_limite() {
-  local ini=$SECONDS rc
-  timeout "$LIMITE_SCRIPT" "$@"; rc=$?
-  [ "$rc" != 124 ] || [ $((SECONDS - ini + 1)) -ge "$LIMITE_SCRIPT" ] || rc=1
+  local ini=$SECONDS rc pid fim=""
+  "$@" &
+  pid=$!
+  # em segundo plano o comando não recebe o Ctrl-C: quem o encerra é o trap
+  trap 'kill "$pid" 2>/dev/null; exit 130' INT TERM
+  {   # o 2>/dev/null cala o aviso do bash sobre o processo encerrado
+    while kill -0 "$pid"; do
+      # SECONDS só conta segundos inteiros: com -gt, nunca corta antes da hora
+      if [ $((SECONDS - ini)) -gt "$LIMITE_SCRIPT" ]; then
+        if [ -z "$fim" ]; then kill "$pid" && fim=$((SECONDS + 5))
+        elif [ "$SECONDS" -ge "$fim" ]; then kill -9 "$pid"
+        fi
+      fi
+      sleep 0.2
+    done
+    wait "$pid"; rc=$?
+  } 2>/dev/null
+  trap - INT TERM
+  [ -z "$fim" ] || return 124
+  [ "$rc" != 124 ] || rc=1
   return "$rc"
 }
 
