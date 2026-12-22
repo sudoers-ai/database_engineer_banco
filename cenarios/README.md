@@ -28,5 +28,11 @@ Com o banco no ar (`make subir`):
   `PASTA/<c>.sh` (a solução) tem de aprovar. As soluções não ficam neste repositório, que é
   público.
 
+* `make testar-conferencias SIM=1` (**apaga** o banco): tenta enganar o `make conferir` e o
+  `make status` (modelo em branco, campo esquecido, função ou script com laço sem fim).
+
+Tudo o que o aluno escreve e a conferência executa tem limite de tempo: `LIMITE_SQL` (a função,
+30 s) e `LIMITE_SCRIPT` (os scripts, 120 s), em `scripts/comum.sh`.
+
 Os testes guardam o trabalho do aluno (`chamados/`, `.cenarios/`) e devolvem no fim; os chamados
 que estavam abertos voltam ao banco do começo.

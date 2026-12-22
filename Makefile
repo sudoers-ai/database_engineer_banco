@@ -18,7 +18,7 @@ $(shell [ -f .env ] || cp .env.example .env 2>/dev/null)
 
 .PHONY: ajuda verificar preflight instalar subir status derruba limpar logs consertar \
         diagnostico psql bash sql carga conferir gabarito cenario dica cenarios \
-        testar-cenarios testar-trilha testar-docs guarda-apagar testar-sem-solucao testar-com-solucao
+        testar-cenarios testar-trilha testar-conferencias testar-docs guarda-apagar testar-sem-solucao testar-com-solucao
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -113,6 +113,9 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 testar-trilha: ## (manutencao) APAGA o banco: etapas reprovam sem solucao; s=PASTA confere que aprovam (CI ou SIM=1)
 	@bash scripts/testar_trilha.sh $(s)
 
+testar-conferencias: ## (manutencao) APAGA o banco: tenta enganar o conferir e o status (CI ou SIM=1)
+	@bash scripts/testar_conferencias.sh
+
 testar-docs: ## (manutencao) sentinela dos textos: links, comandos, familia e imagem fixadas, palavras proibidas
 	@python3 tests/conferir_docs.py
 	@bash scripts/testar_docs.sh
@@ -128,6 +131,7 @@ guarda-apagar:
 testar-sem-solucao: guarda-apagar subir ## (prova publica) a trilha e os chamados reprovam sem solucao + os textos
 	@$(MAKE) --no-print-directory testar-trilha SIM=1
 	@$(MAKE) --no-print-directory testar-cenarios
+	@$(MAKE) --no-print-directory testar-conferencias SIM=1
 	@$(MAKE) --no-print-directory testar-docs
 
 testar-com-solucao: guarda-apagar subir ## (prova privada) com as solucoes tudo aprova: SOLUCOES=<pasta>

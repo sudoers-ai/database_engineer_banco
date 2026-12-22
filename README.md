@@ -671,12 +671,13 @@ make diagnostico    # relatório para mandar ao instrutor
 
 ## 🤝 Contribuição
 
-Antes de enviar uma mudança nos roteiros, rode as duas conferências de quem
+Antes de enviar uma mudança nos roteiros, rode as conferências de quem
 mantém o repositório (precisam de Python 3 na máquina; o aluno não precisa):
 
 ```bash
 python3 tests/conferir_docs.py                            # links, âncoras e comandos make (sem Docker)
 make limpar SIM=1 && python3 tests/seguir_trilha.py       # executa os três labs, como um aluno (~2 min)
+make testar-conferencias SIM=1                            # tenta enganar o conferir e o status (APAGA o banco)
 ```
 
 O `seguir_trilha.py` roda cada bloco marcado com `<!-- rodar: ... -->` nos
