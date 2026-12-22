@@ -3,8 +3,9 @@
 > ⬅️ [README principal](../README.md)
 
 Marque cada item **somente depois de ver a evidência**. O `make status`
-mostra o resumo e qual é o próximo roteiro (a linha com ➡️), e o
-`make conferir l=N` mostra o detalhe do lab `N`, item por item. Os dois
+mostra as etapas e qual é o próximo roteiro (a linha com ➡️), o
+`make conferir e=N` confere uma etapa e o `make conferir l=N` mostra o detalhe
+do lab `N`, item por item. Os
 estão explicados em
 [Onde eu parei? Fiz certo?](../README.md#-onde-eu-parei-fiz-certo).
 
@@ -60,8 +61,14 @@ estão explicados em
 * [ ] Preenchi o checklist de controles (`entregas/checklist_controles.md`)
 * [ ] Revisei o ADR com as decisões dos Labs 2 e 3
 * [ ] `make conferir l=3` termina com **✅ Lab 3 conferido** (sem ❌ e sem ⚠️)
-* [ ] `make status` termina com **🏁 Os três labs estão feitos**
+* [ ] `make status` mostra **10 de 10** etapas que contam
 * [ ] Apresentei com a minha equipe
+
+### Os chamados do dia a dia
+
+* [ ] Júnior: `j1`, `j2`, `j3`
+* [ ] Pleno: `p1`, `p2`, `p3`
+* [ ] Sênior: `s1`, `s2`, `s3`
 
 ### Ao fim de cada aula
 
