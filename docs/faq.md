@@ -87,11 +87,15 @@ indica.
 ### Já tinha o curso com PostgreSQL 17
 
 O curso passou a usar o PostgreSQL 16, a imagem única das disciplinas da Liga.
-O seu arquivo `.env` continua com `IMAGEM_POSTGRES=postgres:17`, e o seu banco
-continua funcionando assim: os dados do PostgreSQL 17 **não abrem** no 16.
-Para mudar, apague o ambiente (`make limpar`, que leva o banco, os backups e as
-chaves; as suas entregas ficam) e troque a linha no `.env` por
-`IMAGEM_POSTGRES=pgvector/pgvector:pg16`.
+Os dados do PostgreSQL 17 **não abrem** no 16, e nada é apagado sozinho.
+
+* **Para continuar com o seu banco:** no arquivo `.env`, a linha da imagem fica
+  `IMAGEM_POSTGRES=postgres:17`. Quem atualizou a mesma pasta já está assim.
+  Quem clonou de novo, ou viu o aviso no `make subir`, troca a linha e roda
+  `make subir`.
+* **Para recomeçar no 16:** `make limpar` (apaga o banco, os backups e as
+  chaves; as suas entregas ficam) e troque a linha no `.env` por
+  `IMAGEM_POSTGRES=pgvector/pgvector:pg16`.
 
 ### Um chamado ficou num estado estranho
 
