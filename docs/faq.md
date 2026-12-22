@@ -72,11 +72,11 @@ campos `(preencha)`. O banco está certo; falta terminar o documento.
 
 ### O `make status` mostra ✅ na etapa, mas o `make conferir` aponta um ❌
 
-O `make status` é o resumo rápido: ele só olha se cada peça **existe** (a
-tabela, o backup, o perfil). O `make conferir` é o detalhe: ele também
-**testa** (transfere, abre o backup com a chave, conecta com TLS, pergunta
-os privilégios ao banco). Vale o `make conferir`: refaça a seção que o ❌
-indica.
+O `make status` é o resumo rápido: no banco, ele só olha se cada peça
+**existe** (a tabela, o backup, o perfil). O `make conferir` é o detalhe: ele
+também **testa** (transfere, abre o backup com a chave, conecta com TLS,
+pergunta os privilégios ao banco). Vale o `make conferir`: refaça a seção que
+o ❌ indica. Nos documentos de `entregas/`, os dois seguem a mesma regra.
 
 ### O `make status` diz `desligado`, `não criado` ou `iniciando...`
 

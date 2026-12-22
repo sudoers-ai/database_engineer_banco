@@ -4,11 +4,12 @@
 #
 # Mostra o banco, as etapas da trilha (as que contam e as extras; ✅ feito,
 # ⬜ falta), os chamados do dia a dia e, na linha com ➡️, o próximo passo.
-# É o resumo rápido: olha se cada peça EXISTE. O make conferir e=N testa.
+# É o resumo rápido: no banco, olha se cada peça EXISTE (o make conferir e=N
+# testa); nos entregáveis, vale a mesma regra do conferir (scripts/entregas.sh).
 # Só lê: não altera nada.
 # ==========================================================================
 set -uo pipefail
-cd "$(dirname "$0")/.." && . scripts/comum.sh && . scripts/etapas.sh
+cd "$(dirname "$0")/.." && . scripts/comum.sh && . scripts/etapas.sh && . scripts/entregas.sh
 marca() { if [ "$1" = t ]; then echo -ne "${V}✅${F}"; else echo -ne "${C}⬜${F}"; fi; }
 
 echo
@@ -35,24 +36,20 @@ tem_modelo=$(sql "SELECT count(*) = 4 FROM pg_tables WHERE schemaname = 'banco' 
 v() { [ "$tem_modelo" = t ] && sql "$1" || echo f; }
 tem()  { existe "$1" && echo t || echo f; }
 e_t()  { [ "$1" = t ] && [ "$2" = t ] && echo t || echo f; }
-preenchido() {   # o entregável existe e não tem mais (preencha); $2: filtro do ADR
-  [ -f "entregas/$1" ] || { echo f; return; }
-  grep -v '^>' "entregas/$1" | awk -v p="${2:-}" '/^## 6\./ { s = 1 } p == "" || (p == "antes" && !s) || (p == "6" && s)' \
-    | grep -q '(preencha)' && echo f || echo t
-}
+vale() { [ -z "$(motivo_entrega "$1")" ] && echo t || echo f; }   # a mesma regra do make conferir
 
 fn=$(sql "SELECT to_regprocedure('banco.transferir(uuid,bigint,bigint,numeric,text)') IS NOT NULL")
-s1=$([ -f entregas/meu_modelo.dbml ] && e_t "$tem_modelo" "$fn" || echo f)
+s1=$([ -z "$(motivo_modelo)" ] && e_t "$tem_modelo" "$fn" || echo f)
 s2=$(v "SELECT count(*) >= 800000 FROM banco.lancamentos")
 s3=$(e_t "$(v "SELECT EXISTS (SELECT 1 FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]
-            WHERE i.indrelid = 'banco.lancamentos'::regclass AND a.attname = 'conta_id')")" "$(preenchido adr.md antes)")
+            WHERE i.indrelid = 'banco.lancamentos'::regclass AND a.attname = 'conta_id')")" "$(vale adr)")
 s4=$(e_t "$(tem /backup/dumps/globais.sql)" "$(sql "SELECT true" banco_restaurado || echo f)")
 s5=$(tem /backup/dumps/banco_sudoers.dump.gpg)
 s6=$(sql "SELECT current_setting('ssl') = 'on'")
-s7=$(e_t "$(v "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'banco' AND column_name = 'renda_cifrada')")" "$(preenchido relatorio_lab2.md)")
-s8=$(preenchido inventario.md)
+s7=$(e_t "$(v "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'banco' AND column_name = 'renda_cifrada')")" "$(e_t "$(vale relatorio)" "$(vale estrategia)")")
+s8=$(vale inventario)
 s9=$(e_t "$(sql "SELECT count(*) >= 3 FROM pg_roles WHERE rolname LIKE 'perfil\_%'")" "$(v "SELECT to_regclass('banco.vw_atendimento_transferencias') IS NOT NULL")")
-s10=$(e_t "$(preenchido checklist_controles.md)" "$(preenchido adr.md 6)")
+s10=$(e_t "$(vale checklist)" "$(vale adr6)")
 s11=$(tem /backup/pitr_demo.log)
 
 feitas=0; total=0; proxima=""; lab_ant=""

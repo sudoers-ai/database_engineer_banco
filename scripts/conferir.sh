@@ -14,7 +14,7 @@
 # No e=N, o entregável da etapa conta: sem ele preenchido, a etapa não passa.
 # ==========================================================================
 set -uo pipefail
-cd "$(dirname "$0")/.." && . scripts/comum.sh && . scripts/etapas.sh
+cd "$(dirname "$0")/.." && . scripts/comum.sh && . scripts/etapas.sh && . scripts/entregas.sh
 
 uso="uso: make conferir e=N (a etapa, de 1 a 11)   ou   make conferir l=N (o lab, 1, 2 ou 3)"
 modo="${1:-}"
@@ -29,51 +29,19 @@ esac
 # entregável pendente: na etapa conta como falta; no lab é só um lembrete
 pendente() { if [ "$modo" = etapa ]; then falhou "$*"; else lembrete "$*"; fi; }
 
-# o texto sem as linhas de instrução (>)
-corpo() { grep -v '^>' "$1"; }
-# um trecho do ADR: antes (1 a 5) ou a partir (6) da seção 6
-antes_da_6() { awk '/^## 6\./ { exit } { print }'; }
-a_secao_6()  { awk '/^## 6\./ { s = 1 } s { print }'; }
-letras() { sed 's/(preencha)//g' | tr -d '[:space:]|-' | wc -c | tr -d ' '; }
-
-# entrega arquivo "descricao" [filtro] [minimo de letras além do template]
+# entrega chave   (as regras estão em scripts/entregas.sh, as mesmas do status)
 entrega() {
-  local arq="entregas/$1" modelo="templates/$1" filtro="${3:-cat}" minimo="${4:-200}" texto
-  if [ ! -f "$arq" ]; then
-    pendente "entregável: falta $arq ($2). Copie de templates/ e preencha"
-    return
-  fi
-  texto=$(corpo "$arq" | $filtro)
-  if printf '%s\n' "$texto" | grep -q "(preencha)"; then
-    pendente "entregável: $arq ainda tem campos (preencha)"
-  elif printf '%s\n' "$texto" | grep '^|' | grep -v '^|[[:space:]|]*$' | grep -vxF -f "$modelo" | grep -q '|[[:space:]]*|'; then
-    pendente "entregável: $arq tem célula de tabela em branco (escreva algo, nem que seja \"não se aplica\")"
-  elif [ -f "$modelo" ] && [ $(( $(printf '%s\n' "$texto" | letras) - $(corpo "$modelo" | $filtro | letras) )) -lt "$minimo" ]; then
-    pendente "entregável: $arq está quase igual ao modelo em branco: escreva as suas respostas"
-  else
-    passou "entregável: $arq"
-  fi
+  local falta arq
+  falta=$(motivo_entrega "$1")
+  arq=$(regra_entrega "$1"); arq="entregas/${arq%%|*}"
+  if [ -n "$falta" ]; then pendente "$falta"; else passou "entregável: $arq"; fi
 }
 
-# o DBML sem comentários nem espaços, para comparar
-dbml_limpo() { sed -e 's://.*$::' "$1" | tr -d '[:space:]' | tr 'A-Z' 'a-z'; }
-
 meu_modelo() {
-  local m=entregas/meu_modelo.dbml tabelas
-  if [ ! -f "$m" ]; then
-    pendente "o seu modelo: falta $m (seção 1.2: o DBML que você desenhou)"
-    return
-  fi
-  tabelas=$(sed -e 's://.*$::' "$m" | grep -ciE '^[[:space:]]*table[[:space:]]')
-  if [ "$tabelas" -lt 4 ]; then
-    pendente "o seu modelo: $m tem $tabelas tabela(s); os requisitos pedem pelo menos 4 (seção 1.2)"
-  elif [ "$(sed -e 's://.*$::' "$m" | grep -oiE 'ref *:' | wc -l | tr -d ' ')" -lt 2 ]; then
-    pendente "o seu modelo: $m não liga as tabelas (faltam os relacionamentos, \"ref:\") (seção 1.2)"
-  elif [ "$(dbml_limpo "$m")" = "$(dbml_limpo modelo/banco_sudoers.dbml)" ]; then
-    pendente "o seu modelo: $m é uma cópia do modelo de referência; o que vale é o SEU desenho (seção 1.2)"
-  else
-    passou "o seu modelo: $m, com $tabelas tabelas"
-  fi
+  local falta
+  falta=$(motivo_modelo)
+  if [ -n "$falta" ]; then pendente "$falta"
+  else passou "o seu modelo: $MEU_MODELO, com $(tabelas_do_modelo) tabelas"; fi
 }
 
 # ------------------------------------------------------------------- banco
@@ -167,7 +135,7 @@ etapa_3() {
   else
     falhou "falta um índice em lancamentos que comece por conta_id (seção 1.9: 04_indices.sql)"
   fi
-  entrega adr.md "o ADR das decisões, seções 1 a 5" antes_da_6 300
+  entrega adr
 }
 
 etapa_4() {
@@ -228,13 +196,13 @@ etapa_7() {
   else
     falhou "a renda ainda está em claro: falta renda_cifrada no lugar de renda_mensal (seção 2.11)"
   fi
-  entrega relatorio_lab2.md "tempos, perda observada e controles" cat 300
-  entrega estrategia_backup.md "a estratégia desenhada na Aula 03" cat 300
+  entrega relatorio
+  entrega estrategia
 }
 
 etapa_8() {
   local arq=entregas/inventario.md secao campo falta=""
-  entrega inventario.md "o inventário dos dados"
+  entrega inventario
   [ -f "$arq" ] || return
   secao=$(corpo "$arq" | awk '/^## O invent/ { s = 1; next } /^## / { s = 0 } s')
   for campo in clientes.id clientes.nome clientes.email clientes.telefone clientes.data_nascimento clientes.renda \
@@ -292,12 +260,12 @@ etapa_9() {
 
 etapa_10() {
   local arq=entregas/checklist_controles.md i falta=""
-  entrega checklist_controles.md "requisito, controle, evidência e pendência" cat 300
+  entrega checklist
   if [ -f "$arq" ]; then
     for i in $(seq 1 13); do grep -qE "^\| *$i *\|" "$arq" || falta="$falta $i"; done
     [ -z "$falta" ] || falhou "o checklist perdeu a(s) linha(s) do(s) controle(s):$falta (seção 3.6)"
   fi
-  entrega adr.md "a seção 6 do ADR, revisada com o que mudou nos labs 2 e 3" a_secao_6 80
+  entrega adr6
 }
 
 # o extra: a demonstração de PITR deixa o log da recuperação em /backup

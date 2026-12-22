@@ -410,6 +410,10 @@ make conferir l=2    # fiz certo?      um lab inteiro (aqui, o 2), item por item
 ✅ é o que já está feito, ⬜ o que falta, e a linha com ➡️ diz qual roteiro
 abrir. Depois das etapas vêm os [chamados](#-os-chamados-do-dia-a-dia).
 
+Nas etapas que pedem um documento, o ✅ do `make status` segue a mesma regra
+do `make conferir`: o modelo em branco, sem os `(preencha)` ou com um campo
+`(preencha: ...)` esquecido não conta.
+
 ### `make conferir` — fiz certo?
 
 `make conferir e=N` é o comando do fim de cada **etapa** (o roteiro lembra
