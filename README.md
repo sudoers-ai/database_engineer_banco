@@ -1,6 +1,7 @@
 # 🏦 Banco Sudoers — Database Engineering
 
-<!-- JORNADA_NOME: pendente -->
+> 🗺️ **Na Jornada, este curso é «O extrato que sumiu».** Você vai modelar o banco, garantir que nenhuma transferência crie ou some com dinheiro, provar que consegue recuperar tudo depois de um incidente, proteger os dados com criptografia e documentar quem pode ver o quê.
+> Veja onde ele fica no [Mapa da Jornada](https://sudoers-ai.github.io/#/mapa/database_engineer_banco) e [como a Jornada funciona](https://sudoers-ai.github.io/#/como).
 
 > **Bloco B5 — Dados: Modelagem, Armazenamento e Governança.** Trilha prática
 > em três laboratórios de 3 horas. Você só precisa de Docker: tudo roda em
