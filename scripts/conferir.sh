@@ -1,50 +1,51 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# make conferir e=N - "fiz certo?"   (l=N tambem vale: e o mesmo numero, o do lab)
+# make conferir e=N - "fiz certo?" UMA etapa da trilha (1 a 11)
+# make conferir l=N - o lab inteiro (1, 2 ou 3): as etapas dele, em seguida
 #
-# Confere se um lab foi feito, olhando o ESTADO do banco e dos arquivos (e
-# nao o que voce digitou). Nao altera nada: os testes que transferem
-# dinheiro rodam numa transacao que e desfeita no fim.
+# Confere olhando o ESTADO do banco e dos arquivos (e não o que você digitou).
+# Não altera nada: os testes que transferem dinheiro rodam numa transação que
+# é desfeita no fim.
 #
 #   ✅ feito e certo
-#   ❌ falta ou esta diferente: o texto entre parenteses diz a secao do roteiro
-#   ⚠️  lembrete (entregavel por preencher): nao impede de seguir
+#   ❌ falta ou está diferente: o texto entre parênteses diz a seção do roteiro
+#   ⚠️  lembrete (só no l=N): um entregável por preencher não impede de seguir
 #
-#   scripts/conferir.sh 1   modelagem e implementacao
-#   scripts/conferir.sh 2   backup, recuperacao e criptografia
-#   scripts/conferir.sh 3   governanca, acessos e consolidacao
+# No e=N, o entregável da etapa conta: sem ele preenchido, a etapa não passa.
 # ==========================================================================
 set -uo pipefail
-cd "$(dirname "$0")/.." && . scripts/comum.sh
+cd "$(dirname "$0")/.." && . scripts/comum.sh && . scripts/etapas.sh && . scripts/entregas.sh
 
-l="${1:-}"
-case "$l" in
-  1|2|3) ;;
-  *) echo "uso: make conferir e=1   (o número do lab: 1, 2 ou 3)"; exit 1 ;;
+uso="uso: make conferir e=N (a etapa, de 1 a 11)   ou   make conferir l=N (o lab, 1, 2 ou 3)"
+modo="${1:-}"
+n="${2:-}"
+case "$modo" in
+  etapa) [ -n "$(campo_etapa "$n" 1)" ] || { echo "$uso"; exit 1; } ;;
+  lab)   case "$n" in 1|2|3) ;; *) echo "$uso"; exit 1 ;; esac ;;
+  *)     echo "$uso"; exit 1 ;;
 esac
-falhas=0
-avisos=0
-passou() { ok "$*"; }
-falhou() { erro "$*"; falhas=$((falhas + 1)); }
-lembrete() { aviso "$*"; avisos=$((avisos + 1)); }
-existe() { docker exec "$CONTAINER" test -e "$1" 2>/dev/null; }
-entrega() {  # entrega arquivo "descricao"
-  if [ ! -f "entregas/$1" ]; then
-    lembrete "entregável: falta entregas/$1 ($2). Copie de templates/ e preencha"
-  elif grep -v "^>" "entregas/$1" | grep -q "(preencha)"; then
-    lembrete "entregável: entregas/$1 ainda tem campos (preencha)"
-  else
-    passou "entregável: entregas/$1"
-  fi
+
+# ------------------------------------------------------------- entregáveis
+# entregável pendente: na etapa conta como falta; no lab é só um lembrete
+pendente() { if [ "$modo" = etapa ]; then falhou "$*"; else lembrete "$*"; fi; }
+
+# entrega chave   (as regras estão em scripts/entregas.sh, as mesmas do status)
+entrega() {
+  local falta arq
+  falta=$(motivo_entrega "$1")
+  arq=$(regra_entrega "$1"); arq="entregas/${arq%%|*}"
+  if [ -n "$falta" ]; then pendente "$falta"; else passou "entregável: $arq"; fi
 }
 
-titulo() { echo; echo -e "${N}Conferindo o Lab $l - $1${F}"; echo; }
+meu_modelo() {
+  local falta
+  falta=$(motivo_modelo)
+  if [ -n "$falta" ]; then pendente "$falta"
+  else passou "o seu modelo: $MEU_MODELO, com $(tabelas_do_modelo) tabelas"; fi
+}
 
-if ! no_ar; then
-  echo; erro "o banco não está no ar. Rode: make subir"; echo; exit 1
-fi
-
-# o modelo do lab 1 existe? (os labs 2 e 3 dependem dele)
+# ------------------------------------------------------------------- banco
+# o modelo do lab 1 existe? (quase tudo depende dele)
 modelo_ok() {
   [ "$(sql "SELECT count(*) FROM pg_tables WHERE schemaname = 'banco'
             AND tablename IN ('clientes','contas','transferencias','lancamentos')")" = 4 ]
@@ -62,10 +63,9 @@ auditoria_ok() {  # auditoria_ok banco rotulo
   fi
 }
 
-case "$l" in
-# --------------------------------------------------------------------------
-1)
-  titulo "Modelagem e implementação"
+# ------------------------------------------------------------------ etapas
+etapa_1() {
+  meu_modelo
   if modelo_ok; then passou "modelo criado: clientes, contas, transferencias, lancamentos"
   else falhou "faltam tabelas no schema banco (seção 1.4: 01_schema.sql)"; fi
 
@@ -76,22 +76,28 @@ case "$l" in
     falhou "faltam as funções (seção 1.5: 02_transferencia.sql)"
   fi
 
-  n=$(sql "SELECT count(*) FROM banco.lancamentos")
-  if [ "${n:-0}" -ge 800000 ] 2>/dev/null; then passou "carga sintética: $n lançamentos"
-  else falhou "carga não encontrada: ${n:-0} lançamentos (seção 1.6: 03_carga.sql)"; fi
-
-  if sql_v "SELECT EXISTS (SELECT 1 FROM pg_index i JOIN pg_attribute a
-              ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]
-            WHERE i.indrelid = 'banco.lancamentos'::regclass AND a.attname = 'conta_id')"; then
-    passou "índice para o extrato (lancamentos começando por conta_id)"
-  else
-    falhou "falta um índice em lancamentos que comece por conta_id (seção 1.9: 04_indices.sql)"
-  fi
-
-  modelo_ok && auditoria_ok banco_sudoers "produção"
-
   if modelo_ok; then
-    r=$(docker exec -i "$CONTAINER" psql -X -q -U sudoers -d banco_sudoers 2>&1 <<'EOF' | grep -o 'RESULTADO:[a-z]*' | head -1
+    if sql_v "SELECT count(*) >= 3 FROM pg_constraint WHERE conrelid = 'banco.contas'::regclass AND contype IN ('c','u','f')
+              AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'banco.transferencias'::regclass AND contype = 'u')"; then
+      passou "as regras do banco: chave de idempotência única, contas com CHECK e chave estrangeira"
+    else
+      falhou "faltam restrições no modelo (seção 1.4: rode o 01_schema.sql de novo)"
+    fi
+  fi
+}
+
+etapa_2() {
+  local q r
+  q=$(sql "SELECT count(*) FROM banco.lancamentos")
+  if [ "${q:-0}" -ge 800000 ] 2>/dev/null; then passou "carga sintética: $q lançamentos"
+  else falhou "carga não encontrada: ${q:-0} lançamentos (seção 1.6: 03_carga.sql)"; fi
+
+  if ! modelo_ok; then falhou "o modelo não existe (seção 1.4)"; return; fi
+  auditoria_ok banco_sudoers "produção"
+
+  # com limite de tempo: a função é a que está no seu banco, e pode ter um laço sem fim
+  r=$(docker exec -i -e PGOPTIONS="-c statement_timeout=${LIMITE_SQL}s" "$CONTAINER" \
+      psql -X -q -U sudoers -d banco_sudoers 2>&1 <<'EOF' | grep -oE 'RESULTADO:[a-z]*|statement timeout' | head -1
 DO $$
 DECLARE a bigint; b bigint; s0 numeric; s1 numeric; id1 bigint; id2 bigint; k uuid := gen_random_uuid();
 BEGIN
@@ -114,24 +120,40 @@ BEGIN
 END $$;
 EOF
 )
-    case "$r" in
-      RESULTADO:ok)          passou "transferência: débito e crédito, repetição ignorada e rollback no saldo insuficiente" ;;
-      RESULTADO:idempotencia) falhou "a mesma chave transferiu duas vezes (ou o saldo não bateu)" ;;
-      RESULTADO:saldo)       falhou "a transferência sem saldo foi aceita" ;;
-      RESULTADO:rollback)    falhou "a transferência recusada deixou o saldo alterado" ;;
-      *)                     falhou "não consegui testar a transferência (rode 02_transferencia.sql de novo)" ;;
-    esac
-  fi
-  entrega adr.md "o ADR das decisões"
-  ;;
-# --------------------------------------------------------------------------
-2)
-  titulo "Backup, recuperação e criptografia"
-  if ! modelo_ok; then falhou "o modelo do Lab 1 não existe. Quem faltou: make gabarito l=1"; fi
+  case "$r" in
+    RESULTADO:ok)           passou "transferência: débito e crédito, repetição ignorada e rollback no saldo insuficiente" ;;
+    RESULTADO:idempotencia) falhou "a mesma chave transferiu duas vezes (ou o saldo não bateu) (seção 1.5)" ;;
+    RESULTADO:saldo)        falhou "a transferência sem saldo foi aceita (seção 1.5)" ;;
+    RESULTADO:rollback)     falhou "a transferência recusada deixou o saldo alterado (seção 1.5)" ;;
+    "statement timeout")    falhou "banco.transferir não terminou em $LIMITE_SQL s: há um laço sem fim na função? (seção 1.5)" ;;
+    *)                      falhou "não consegui testar a transferência (rode 02_transferencia.sql de novo, seção 1.5)" ;;
+  esac
+}
 
+etapa_3() {
+  if sql_v "SELECT EXISTS (SELECT 1 FROM pg_index i JOIN pg_attribute a
+              ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]
+            WHERE i.indrelid = 'banco.lancamentos'::regclass AND a.attname = 'conta_id')"; then
+    passou "índice para o extrato (lancamentos começando por conta_id)"
+  else
+    falhou "falta um índice em lancamentos que comece por conta_id (seção 1.9: 04_indices.sql)"
+  fi
+  entrega adr
+}
+
+etapa_4() {
+  modelo_ok || { falhou "o modelo do Lab 1 não existe. Quem faltou: make gabarito l=1"; return; }
   existe /backup/dumps/globais.sql && passou "usuários e senhas: /backup/dumps/globais.sql" \
     || falhou "falta /backup/dumps/globais.sql (seção 2.2)"
+  if sql_v "SELECT true" banco_restaurado; then
+    auditoria_ok banco_restaurado "cópia isolada banco_restaurado"
+  else
+    falhou "a cópia isolada banco_restaurado não existe (seções 2.5 e 2.9)"
+  fi
+  auditoria_ok banco_sudoers "produção (depois do incidente)"
+}
 
+etapa_5() {
   if existe /backup/dumps/banco_sudoers.dump.gpg; then
     passou "backup cifrado: /backup/dumps/banco_sudoers.dump.gpg"
     if no_container "gpg --batch -q --decrypt --passphrase-file /cofre/chave_backup /backup/dumps/banco_sudoers.dump.gpg | pg_restore -l >/dev/null"; then
@@ -143,20 +165,15 @@ EOF
     falhou "falta o backup cifrado /backup/dumps/banco_sudoers.dump.gpg (seção 2.8)"
   fi
   existe /backup/dumps/banco_sudoers.dump \
-    && lembrete "a cópia EM CLARO /backup/dumps/banco_sudoers.dump ainda está no storage (seção 2.8)"
+    && pendente "a cópia EM CLARO /backup/dumps/banco_sudoers.dump ainda está no storage (seção 2.8)"
   if existe /cofre/chave_backup && [ -z "$(no_container "find /backup -name 'chave*'")" ]; then
     passou "chave no cofre (/cofre), longe das cópias (/backup)"
   else
     falhou "a chave do backup deveria estar só em /cofre/chave_backup (seção 2.8)"
   fi
+}
 
-  if sql_v "SELECT true" banco_restaurado; then
-    auditoria_ok banco_restaurado "cópia isolada banco_restaurado"
-  else
-    falhou "a cópia isolada banco_restaurado não existe (seções 2.5 e 2.9)"
-  fi
-  modelo_ok && auditoria_ok banco_sudoers "produção (depois do incidente)"
-
+etapa_6() {
   if sql_v "SELECT current_setting('ssl') = 'on'"; then passou "TLS ligado no servidor (ssl = on)"
   else falhou "o TLS está desligado (seção 2.10)"; fi
   if sql_v "SELECT EXISTS (SELECT 1 FROM pg_hba_file_rules WHERE type = 'hostnossl' AND auth_method = 'reject')"; then
@@ -169,7 +186,9 @@ EOF
   else
     falhou "a conexão com sslmode=verify-full falhou (seção 2.10)"
   fi
+}
 
+etapa_7() {
   if sql_v "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'banco' AND table_name = 'clientes' AND column_name = 'renda_cifrada')
             AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'banco' AND table_name = 'clientes' AND column_name = 'renda_mensal')"; then
     if [ -n "$(no_container "psql -U sudoers -d banco_sudoers -Atc \"SELECT pgp_sym_decrypt(renda_cifrada, '\$(cat /cofre/chave_campos)') FROM banco.clientes WHERE renda_cifrada IS NOT NULL LIMIT 1\"")" ]; then
@@ -180,23 +199,34 @@ EOF
   else
     falhou "a renda ainda está em claro: falta renda_cifrada no lugar de renda_mensal (seção 2.11)"
   fi
-  entrega relatorio_lab2.md "tempos, perda observada e controles"
-  entrega estrategia_backup.md "a estratégia desenhada na Aula 03"
-  ;;
-# --------------------------------------------------------------------------
-3)
-  titulo "Governança, acessos e consolidação"
-  if ! modelo_ok; then falhou "o modelo do Lab 1 não existe. Quem faltou: make gabarito l=2"; fi
+  entrega relatorio
+  entrega estrategia
+}
 
-  n=$(sql "SELECT count(*) FROM pg_roles WHERE (rolname LIKE 'perfil\_%' AND NOT rolcanlogin)
+etapa_8() {
+  local arq=entregas/inventario.md secao campo falta=""
+  entrega inventario
+  [ -f "$arq" ] || return
+  secao=$(corpo "$arq" | awk '/^## O invent/ { s = 1; next } /^## / { s = 0 } s')
+  for campo in clientes.id clientes.nome clientes.email clientes.telefone clientes.data_nascimento clientes.renda \
+               clientes.criado_em contas. transferencias. lancamentos; do
+    printf '%s\n' "$secao" | grep '^|' | grep -q "$campo" || falta="$falta $campo"
+  done
+  if [ -z "$falta" ]; then passou "o inventário cobre os campos de clientes e as outras três tabelas"
+  else falhou "o inventário (entregas/inventario.md) não tem linha para:$falta (seção 3.2)"; fi
+}
+
+etapa_9() {
+  local q T
+  q=$(sql "SELECT count(*) FROM pg_roles WHERE (rolname LIKE 'perfil\_%' AND NOT rolcanlogin)
                                           OR (rolname LIKE 'usr\_%' AND rolcanlogin AND NOT rolsuper)")
-  if [ "${n:-0}" -ge 7 ]; then passou "3 perfis sem login e 4 usuários com login (nenhum superusuário)"
+  if [ "${q:-0}" -ge 7 ]; then passou "3 perfis sem login e 4 usuários com login (nenhum superusuário)"
   else falhou "faltam perfis ou usuários (seção 3.3: 01_perfis.sql)"; fi
 
   confere_priv() {  # confere_priv "condicao" "o que significa"
     if sql_v "SELECT $1"; then passou "$2"; else falhou "$2 — NÃO confere (seção 3.3)"; fi
   }
-  if [ "${n:-0}" -ge 7 ]; then
+  if [ "${q:-0}" -ge 7 ]; then
     T="'banco.transferir(uuid,bigint,bigint,numeric,text)'"
     confere_priv "NOT has_database_privilege('usr_estagiario', 'banco_sudoers', 'CONNECT')" \
       "usuário sem perfil não conecta no banco"
@@ -224,36 +254,96 @@ EOF
                   AND column_name ~ 'email|telefone|nascimento|renda')"; then
       passou "a visão não expõe e-mail, telefone, nascimento nem renda"
     else
-      falhou "a visão expõe colunas que o atendimento não precisa"
+      falhou "a visão expõe colunas que o atendimento não precisa (seção 3.4)"
     fi
   else
     falhou "falta a visão banco.vw_atendimento_transferencias (seção 3.4)"
   fi
-  entrega inventario.md "o inventário dos dados"
-  entrega checklist_controles.md "requisito, controle, evidência e pendência"
-  entrega adr.md "o ADR, revisado com o que mudou nos labs 2 e 3"
-  ;;
-esac
+}
 
-case "$l" in
-  1) roteiro=labs/1_modelagem/README.md;           seguinte="Roteiro seguinte: labs/2_backup_criptografia/README.md" ;;
-  2) roteiro=labs/2_backup_criptografia/README.md; seguinte="Roteiro seguinte: labs/3_governanca/README.md" ;;
-  3) roteiro=labs/3_governanca/README.md;          seguinte="Fim dos labs. Próximo passo: a apresentação da equipe (seção 3.7)" ;;
-esac
+etapa_10() {
+  local arq=entregas/checklist_controles.md i falta=""
+  entrega checklist
+  if [ -f "$arq" ]; then
+    for i in $(seq 1 13); do grep -qE "^\| *$i *\|" "$arq" || falta="$falta $i"; done
+    [ -z "$falta" ] || falhou "o checklist perdeu a(s) linha(s) do(s) controle(s):$falta (seção 3.6)"
+  fi
+  entrega adr6
+}
 
-# Quando falha, a ULTIMA linha e a do resultado: e ela que a Jornada mostra ao
+# o extra: a demonstração de PITR deixa o log da recuperação em /backup
+etapa_11() {
+  local log=/backup/pitr_demo.log
+  if ! existe "$log"; then
+    falhou "não encontrei o registro da sua recuperação em $log (demonstração de PITR, seção D.5)"
+  elif no_container "grep -q 'starting point-in-time recovery' $log && grep -q 'recovery stopping before' $log"; then
+    passou "a recuperação parou antes do incidente, como o PITR promete"
+  else
+    falhou "o registro não mostra uma recuperação que parou antes do incidente (seção D.5)"
+  fi
+}
+
+# ----------------------------------------------------------------- execução
+titulo_lab() {
+  case "$1" in
+    1) echo "Modelagem e implementação" ;;
+    2) echo "Backup, recuperação e criptografia" ;;
+    3) echo "Governança, acessos e consolidação" ;;
+  esac
+}
+
+if [ "$modo" = etapa ]; then
+  lab=$(campo_etapa "$n" 2)
+  nome="a etapa $n - $(campo_etapa "$n" 4)"
+  [ "$(campo_etapa "$n" 3)" = extra ] && nome="$nome (extra)"
+  lista=$n
+else
+  lab=$n
+  nome="o Lab $n - $(titulo_lab "$n")"
+  lista=$(printf '%s\n' "$ETAPAS" | awk -F'|' -v l="$n" '$2 == l { print $1 }')
+fi
+echo; echo -e "${N}Conferindo ${nome}${F}"; echo
+
+if ! no_ar; then
+  echo; erro "o banco não está no ar. Rode: make subir"; echo; exit 1
+fi
+
+for e in $lista; do
+  # uma etapa da lista sem conferência escrita é falta, nunca "etapa conferida"
+  if declare -F "etapa_$e" >/dev/null; then "etapa_$e"
+  else falhou "o make conferir não sabe conferir a etapa $e (defeito do curso: avise o instrutor)"; fi
+done
+
+roteiro=$(roteiro_lab "$lab")
+if [ "$modo" = etapa ]; then
+  ok_msg="Etapa $n conferida."
+  if [ "$n" = 10 ] || [ "$n" = 11 ]; then
+    seguinte="Depois da trilha, os chamados do dia a dia: make cenarios"
+  else
+    seguinte="Próxima: make conferir e=$((n + 1))   (roteiro: $(roteiro_lab "$(campo_etapa $((n + 1)) 2)"))"
+  fi
+else
+  ok_msg="Lab $n conferido."
+  case "$n" in
+    1) seguinte="Roteiro seguinte: labs/2_backup_criptografia/README.md" ;;
+    2) seguinte="Roteiro seguinte: labs/3_governanca/README.md" ;;
+    3) seguinte="Fim dos labs. Próximo passo: a apresentação da equipe (seção 3.7)" ;;
+  esac
+fi
+
+# Quando falha, a ÚLTIMA linha é a do resultado: é ela que a Jornada mostra ao
 # aluno. Os lembretes (⚠️) ficam acima, junto dos itens.
 echo
-if [ "$falhas" -gt 0 ]; then
-  [ "$falhas" = 1 ] && itens="1 item" || itens="$falhas itens"
+if [ "$N_FALHAS" -gt 0 ]; then
+  [ "$N_FALHAS" = 1 ] && itens="1 item" || itens="$N_FALHAS itens"
   echo -e "${R}${itens} a corrigir.${F} O texto entre parênteses diz qual seção do roteiro resolve ($roteiro)."
   echo; exit 1
 fi
-if [ "$avisos" -gt 0 ]; then
-  [ "$avisos" = 1 ] && lembretes="Falta 1 lembrete acima (⚠️)." || lembretes="Faltam $avisos lembretes acima (⚠️)."
-  echo -e "${V}✅ Lab $l conferido no banco.${F} ${A}${lembretes}${F}"
+if [ "$N_AVISOS" -gt 0 ]; then
+  [ "$N_AVISOS" = 1 ] && lembretes="Falta 1 lembrete acima (⚠️)." || lembretes="Faltam $N_AVISOS lembretes acima (⚠️)."
+  echo -e "${V}✅ Lab $n conferido no banco.${F} ${A}${lembretes}${F}"
 else
-  echo -e "${V}✅ Lab $l conferido.${F}"
+  echo -e "${V}✅ ${ok_msg}${F}"
 fi
 echo -e "   ${C}${seguinte}${F}"
 echo

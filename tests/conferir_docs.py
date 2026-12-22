@@ -10,11 +10,13 @@ O que e conferido:
   1. todo link relativo e toda imagem citada nos .md existe no repositorio
      (e toda ancora #secao aponta para um titulo que existe);
   2. todo `make <alvo>` citado nos .md existe no Makefile;
-  3. todo `make conferir l=N` (ou e=N) citado tem um caso no scripts/conferir.sh;
+  3. todo `make conferir e=N` citado é uma etapa de scripts/etapas.sh, e todo
+     `l=N` é um lab (1 a 3);
   4. todo lab (labs/N_*) esta no tests/seguir_trilha.py;
-  5. o `make conferir` aceita e=N (o que a Jornada manda) e l=N, e termina
-     com a linha do resultado (e ela que a Jornada mostra ao aluno). Roda
-     com um docker falso: nada sobe.
+  5. o `make conferir` aceita e=N (o que a Jornada manda), l=N e c=CHAMADO, e
+     termina com a linha do resultado (e ela que a Jornada mostra ao aluno).
+     Roda com um docker falso: nada sobe.
+  6. todo chamado citado (`c=xx`) tem a sua pasta em cenarios/.
 """
 import os
 import re
@@ -74,7 +76,8 @@ def conferir_links():
 
 def conferir_make():
     alvos = set(re.findall(r"^([a-zA-Z0-9_-]+):", ler("Makefile"), re.M))
-    casos = set(re.findall(r"^(\d+)\)", ler("scripts/conferir.sh"), re.M))
+    etapas = set(re.findall(r"^(?:ETAPAS=')?(\d+)\|", ler("scripts/etapas.sh"), re.M))
+    labs = {"1", "2", "3"}
     n = 0
     for md in arquivos_md():
         for alvo in re.findall(r"\bmake ([a-z][a-z0-9_-]*)", ler(md)):
@@ -83,9 +86,15 @@ def conferir_make():
             n += 1
             if alvo not in alvos:
                 erros.append("%s: `make %s` não existe no Makefile" % (md, alvo))
-        for e in re.findall(r"make (?:conferir [el]|gabarito l)=(\d+)", ler(md)):
-            if e not in casos:
-                erros.append("%s: `l=%s` sem caso no scripts/conferir.sh" % (md, e))
+        for e in re.findall(r"make conferir e=(\d+)", ler(md)):
+            if e not in etapas:
+                erros.append("%s: `e=%s` não é uma etapa de scripts/etapas.sh" % (md, e))
+        for e in re.findall(r"make (?:conferir|gabarito) l=(\d+)", ler(md)):
+            if e not in labs:
+                erros.append("%s: `l=%s` não é um lab" % (md, e))
+        for c in re.findall(r"make (?:conferir|cenario|dica) c=([a-z][0-9]+)", ler(md)):
+            if not os.path.isfile(os.path.join(RAIZ, "cenarios", c, "chamado.md")):
+                erros.append("%s: chamado `%s` não existe em cenarios/" % (md, c))
     return n
 
 
@@ -113,8 +122,11 @@ SAIDAS = [
     ("vazio", ["e=1"], r"\d+ ite(m|ns) a corrigir\."),
     ("vazio", ["l=1"], r"\d+ ite(m|ns) a corrigir\."),
     ("desligado", ["e=1"], r"❌ o banco não está no ar"),
-    ("vazio", ["e=9"], r"uso: make conferir e="),
+    ("vazio", ["e=9"], r"\d+ ite(m|ns) a corrigir\."),
+    ("vazio", ["e=12"], r"uso: make conferir e="),
+    ("vazio", ["l=9"], r"uso: make conferir e="),
     ("vazio", [], r"uso: make conferir e="),
+    ("vazio", ["c=j1"], r"❌ O chamado j1 não está aberto"),
 ]
 
 
@@ -131,9 +143,10 @@ def ultima_linha(saida):
 
 
 def conferir_make_conferir():
-    for arg in ("e=2", "l=2"):
-        if "scripts/conferir.sh 2" not in make("-n", "conferir", arg).stdout:
-            erros.append("Makefile: `make conferir %s` não chama scripts/conferir.sh 2" % arg)
+    for arg, chamada in (("e=2", 'scripts/conferir.sh etapa "2"'), ("l=2", 'scripts/conferir.sh lab "2"'),
+                         ("c=j1", 'scripts/cenario.sh conferir "j1"')):
+        if chamada not in make("-n", "conferir", arg).stdout:
+            erros.append("Makefile: `make conferir %s` não chama %s" % (arg, chamada))
     with tempfile.TemporaryDirectory() as pasta:
         with open(os.path.join(pasta, "docker"), "w") as fh:
             fh.write(DOCKER_FALSO)
@@ -147,7 +160,7 @@ def conferir_make_conferir():
                 erros.append("%s (docker %s): deveria falhar, e passou" % (rotulo, modo))
             if not re.match(esperado, ultima):
                 erros.append("%s (docker %s): a última linha deveria ser %r, mas é %r" % (rotulo, modo, esperado, ultima))
-    return 2 + len(SAIDAS)
+    return 3 + len(SAIDAS)
 
 
 def main():

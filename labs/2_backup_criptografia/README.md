@@ -452,6 +452,16 @@ só os comandos.
 **📍 Checkpoint 2.7:** produção íntegra e cópia isolada conferida. Se a aula
 acabar aqui, `make derruba` guarda tudo.
 
+### ✅ Etapa 4 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=4
+```
+
+Confere o backup das contas, a cópia restaurada à parte e a produção depois do incidente.
+
 ---
 
 ## 2.8 Cifrando o backup
@@ -616,6 +626,16 @@ O backup cifrado volta íntegro. O dado decifrado passou direto para o
 > `pg_restore` vai gravando enquanto o `gpg` decifra. Se o arquivo estiver
 > adulterado, o `gpg` só reclama **no fim**, e a base já recebeu parte dos
 > dados. Numa base isolada, isso não estraga nada: é só apagar e recomeçar.
+
+### ✅ Etapa 5 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=5
+```
+
+Confere o backup cifrado, a chave no cofre e que não sobrou cópia em claro.
 
 ---
 
@@ -820,6 +840,16 @@ impede um impostor no meio do caminho de se passar pelo servidor.
 > precisar de TLS. Nas opções de SSL dele, aponte o "CA certificate" para
 > uma cópia do `ac.crt`.
 
+### ✅ Etapa 6 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=6
+```
+
+Confere o TLS ligado, a recusa da conexão sem TLS e o `verify-full`.
+
 ---
 
 ## 2.11 Proteção em repouso
@@ -1020,6 +1050,18 @@ discordância. Ela é assunto para a apresentação do Lab 3.
 > da chave do backup: quem leva o cofre emite certificados **e** abre os
 > backups. Proposta: separar, com responsáveis diferentes."
 
+### ✅ Etapa 7 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=7
+```
+
+Confere a renda cifrada, o relatório e a estratégia de backup preenchidos.
+
+---
+
 ### ✔️ Confira o Lab 2
 
 Saia do psql (`\q`) e do terminal do servidor (`exit`) e feche o lab com a
@@ -1036,11 +1078,11 @@ make conferir l=2
 Conferindo o Lab 2 - Backup, recuperação e criptografia
 
   ✅ usuários e senhas: /backup/dumps/globais.sql
+  ✅ cópia isolada banco_restaurado: as 4 invariantes financeiras fecham
+  ✅ produção (depois do incidente): as 4 invariantes financeiras fecham
   ✅ backup cifrado: /backup/dumps/banco_sudoers.dump.gpg
   ✅ a chave do cofre abre o backup cifrado
   ✅ chave no cofre (/cofre), longe das cópias (/backup)
-  ✅ cópia isolada banco_restaurado: as 4 invariantes financeiras fecham
-  ✅ produção (depois do incidente): as 4 invariantes financeiras fecham
   ✅ TLS ligado no servidor (ssl = on)
   ✅ conexão pela rede sem TLS é recusada (pg_hba.conf)
   ✅ conexão com verify-full: certificado e nome do servidor validados
@@ -1076,7 +1118,7 @@ estratégia tiverem campos `(preencha)`, o fim da conferência sai assim:
    Roteiro seguinte: labs/3_governanca/README.md
 ```
 
-O banco está certo; falta terminar os dois documentos. Outro lembrete
+O banco está certo; falta terminar os dois documentos. No `make conferir e=7`, o mesmo aviso é um ❌: a etapa só passa com eles preenchidos. Outro lembrete
 possível: `a cópia EM CLARO ... ainda está no storage`. Esse é para resolver
 agora: apague o dump em claro (seção 2.8).
 
@@ -1094,14 +1136,31 @@ make status
 ```
 
 ```
-  producao   no ar   PostgreSQL 17.12   banco_sudoers: 216 MB   porta 5470
+  producao   no ar   PostgreSQL 16.16   banco_sudoers: 216 MB   porta 5470
 
-  Lab 1  ✅ modelo   ✅ transferência   ✅ carga   ✅ índices
-  Lab 2  ✅ dump   ✅ cópia isolada   ✅ backup cifrado   ✅ TLS   ✅ renda cifrada
-  Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
+  Lab 1  Modelagem e implementação
+    ✅  etapa 1   conta  O seu modelo e a transferência
+    ✅  etapa 2   conta  A carga e a transferência atômica
+    ✅  etapa 3   conta  O extrato rápido e o ADR
+  Lab 2  Backup, recuperação e criptografia
+    ✅  etapa 4   conta  O backup, o incidente e a recuperação
+    ✅  etapa 5   conta  O backup cifrado e a chave no cofre
+    ✅  etapa 6   conta  A conexão com TLS
+    ✅  etapa 7   conta  A renda cifrada e o relatório
+  Lab 3  Governança, acessos e consolidação
+    ⬜  etapa 8   conta  O inventário dos dados
+    ⬜  etapa 9   conta  Os perfis, a visão e os testes de acesso
+    ⬜  etapa 10  conta  O checklist e o ADR revisado
+  Extras (opcionais, não contam)
+    ⬜  etapa 11  extra  Recuperação até um instante (PITR)
 
-  ➡️  Continue no Lab 3 - Governança, acessos e consolidação: labs/3_governanca/README.md
-  O detalhe de um lab, item por item: make conferir l=3   (1, 2 ou 3)
+  Etapas que contam: 7 de 10
+
+  Chamados do dia a dia  (abra um com: make cenario c=j1)
+  ...
+
+  ➡️  Continue na etapa 8 - O inventário dos dados: labs/3_governanca/README.md
+  O detalhe de uma etapa: make conferir e=8   (ou de um lab inteiro: make conferir l=1)
 ```
 
 Ao fim da aula: `make derruba`.

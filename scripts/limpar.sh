@@ -16,6 +16,7 @@ existe_container=$(docker ps -a -q --filter "name=^${CONTAINER}$" 2>/dev/null)
 
 echo
 if [ -z "$volumes" ] && [ -z "$existe_container" ]; then
+  rm -rf .cenarios
   echo "  Nada para apagar: o ambiente deste repositório não existe."
   echo; exit 0
 fi
@@ -41,6 +42,7 @@ if [ "${SIM:-}" != "1" ]; then
   fi
 fi
 docker compose down -v
+rm -rf .cenarios   # os chamados abertos moravam no banco que foi apagado
 echo
-ok "ambiente apagado. Para recomeçar: make subir"
+ok "ambiente apagado. Para recomeçar: make subir (os seus arquivos em entregas/ e chamados/ continuam lá)"
 echo

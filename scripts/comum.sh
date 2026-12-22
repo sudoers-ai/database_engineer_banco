@@ -2,6 +2,10 @@
 # Funcoes e cores usadas pelos outros scripts.
 V="\033[92m"; A="\033[93m"; R="\033[91m"; C="\033[90m"; N="\033[1m"; F="\033[0m"
 CONTAINER=dbb_producao
+# limites de tempo da conferência, em segundos: o que você escreveu (uma função,
+# um script) pode ter um laço sem fim, e o make conferir precisa terminar
+LIMITE_SQL=${LIMITE_SQL:-30}
+LIMITE_SCRIPT=${LIMITE_SCRIPT:-120}
 
 ok()    { echo -e "  ${V}✅${F} $*"; }
 aviso() { echo -e "  ${A}⚠️ ${F} $*"; }
@@ -35,5 +39,24 @@ sql() { docker exec "$CONTAINER" psql -X -q -At -U sudoers -d "${2:-banco_sudoer
 # a condicao SQL devolve verdadeiro?
 sql_v() { [ "$(sql "$1" "${2:-banco_sudoers}")" = "t" ]; }
 
+# roda um comando com o limite LIMITE_SCRIPT; devolve 124 só quando o tempo acabou
+# (um script que sai sozinho com 124 antes disso vira 1)
+com_limite() {
+  local ini=$SECONDS rc
+  timeout "$LIMITE_SCRIPT" "$@"; rc=$?
+  [ "$rc" != 124 ] || [ $((SECONDS - ini + 1)) -ge "$LIMITE_SCRIPT" ] || rc=1
+  return "$rc"
+}
+
 # comando dentro do container, como usuario postgres
 no_container() { docker exec -u postgres "$CONTAINER" bash -c "$1" 2>/dev/null; }
+
+# ------------------------------------------------------ cada ✅ e cada ❌
+# usados pelo make conferir (etapas e chamados); a primeira falha vira o resumo
+FALHAS=""
+N_FALHAS=0
+N_AVISOS=0
+passou()   { ok "$*"; }
+falhou()   { erro "$*"; N_FALHAS=$((N_FALHAS + 1)); [ -n "$FALHAS" ] || FALHAS="$*"; }
+lembrete() { aviso "$*"; N_AVISOS=$((N_AVISOS + 1)); }
+existe()   { docker exec "$CONTAINER" test -e "$1" 2>/dev/null; }

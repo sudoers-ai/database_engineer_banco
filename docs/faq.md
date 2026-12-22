@@ -53,8 +53,8 @@ make subir
 make status
 ```
 
-O `make status` mostra, lab por lab, o que já está feito (✅) e o que falta
-(⬜). A linha com ➡️ diz qual roteiro abrir. O passo a passo está no
+O `make status` mostra, etapa por etapa, o que já está feito (✅) e o que
+falta (⬜). A linha com ➡️ diz qual roteiro abrir. O passo a passo está no
 [README](../README.md#-onde-eu-parei-fiz-certo).
 
 ### O `make conferir` termina com `make: *** [...] Error 1`
@@ -70,19 +70,37 @@ resolve.
 entregável: o arquivo ainda não foi copiado para `entregas/`, ou ainda tem
 campos `(preencha)`. O banco está certo; falta terminar o documento.
 
-### O `make status` mostra ✅ no lab, mas o `make conferir` aponta um ❌
+### O `make status` mostra ✅ na etapa, mas o `make conferir` aponta um ❌
 
-O `make status` é o resumo rápido: ele só olha se cada peça **existe** (a
-tabela, o backup, o perfil). O `make conferir` é o detalhe: ele também
-**testa** (transfere, abre o backup com a chave, conecta com TLS, pergunta
-os privilégios ao banco). Vale o `make conferir`: refaça a seção que o ❌
-indica.
+O `make status` é o resumo rápido: no banco, ele só olha se cada peça
+**existe** (a tabela, o backup, o perfil). O `make conferir` é o detalhe: ele
+também **testa** (transfere, abre o backup com a chave, conecta com TLS,
+pergunta os privilégios ao banco). Vale o `make conferir`: refaça a seção que
+o ❌ indica. Nos documentos de `entregas/`, os dois seguem a mesma regra.
 
 ### O `make status` diz `desligado`, `não criado` ou `iniciando...`
 
 * **`desligado` ou `não criado`:** rode `make subir`.
 * **`iniciando...`:** o PostgreSQL ainda está abrindo. Espere alguns
   segundos e rode de novo. Se não sair disso, `make logs` mostra o motivo.
+
+### Já tinha o curso com PostgreSQL 17
+
+O curso passou a usar o PostgreSQL 16, a imagem única das disciplinas da Liga.
+Os dados do PostgreSQL 17 **não abrem** no 16, e nada é apagado sozinho.
+
+* **Para continuar com o seu banco:** no arquivo `.env`, a linha da imagem fica
+  `IMAGEM_POSTGRES=postgres:17`. Quem atualizou a mesma pasta já está assim.
+  Quem clonou de novo, ou viu o aviso no `make subir`, troca a linha e roda
+  `make subir`.
+* **Para recomeçar no 16:** `make limpar` (apaga o banco, os backups e as
+  chaves; as suas entregas ficam) e troque a linha no `.env` por
+  `IMAGEM_POSTGRES=pgvector/pgvector:pg16`.
+
+### Um chamado ficou num estado estranho
+
+`make cenario c=j1` abre de novo, do começo (o seu arquivo em `chamados/` é
+guardado como `j1.anterior`). `make cenario c=0` desfaz todos os abertos.
 
 ### Faltei numa aula
 

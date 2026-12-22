@@ -139,6 +139,16 @@ três linhas de exemplo. Algumas orientações:
 > outra tabela. O instrutor tem um inventário de referência para a
 > discussão.
 
+### ✅ Etapa 8 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=8
+```
+
+Confere o inventário preenchido, com todos os campos de `clientes`.
+
 ---
 
 ## 3.3 Perfis de acesso
@@ -401,6 +411,16 @@ dia alguém der um `GRANT` a mais, rodar o teste de novo mostra um ❌.
 **📍 Checkpoint 3.5:** perfis, visão e testes no lugar. Confira com
 `make conferir l=3` (os lembretes de entregáveis são normais por enquanto).
 
+### ✅ Etapa 9 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=9
+```
+
+Confere os perfis, a visão do atendimento e o que cada usuário pode e não pode.
+
 ---
 
 ## 3.6 Documentação e checklist
@@ -433,6 +453,18 @@ Por fim, **revise o seu ADR** (`entregas/adr.md`): acrescente as decisões
 dos Labs 2 e 3 (estratégia de backup, onde ficam as chaves, modelo de
 perfis).
 
+### ✅ Etapa 10 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=10
+```
+
+Confere o checklist de controles e a seção 6 do ADR, revisada depois dos labs 2 e 3.
+
+---
+
 ### ✔️ Confira o Lab 3
 
 🖥️ **No seu terminal** (se ainda estiver no psql ou no terminal do servidor,
@@ -446,6 +478,8 @@ make conferir l=3
 ```
 Conferindo o Lab 3 - Governança, acessos e consolidação
 
+  ✅ entregável: entregas/inventario.md
+  ✅ o inventário cobre os campos de clientes e as outras três tabelas
   ✅ 3 perfis sem login e 4 usuários com login (nenhum superusuário)
   ✅ usuário sem perfil não conecta no banco
   ✅ app transfere pela função (SECURITY DEFINER)
@@ -455,7 +489,6 @@ Conferindo o Lab 3 - Governança, acessos e consolidação
   ✅ admin altera o schema, mas não cria usuários nem é superusuário
   ✅ atendimento consulta a visão
   ✅ a visão não expõe e-mail, telefone, nascimento nem renda
-  ✅ entregável: entregas/inventario.md
   ✅ entregável: entregas/checklist_controles.md
   ✅ entregável: entregas/adr.md
 
@@ -500,14 +533,31 @@ make status
 ```
 
 ```
-  producao   no ar   PostgreSQL 17.12   banco_sudoers: 216 MB   porta 5470
+  producao   no ar   PostgreSQL 16.16   banco_sudoers: 216 MB   porta 5470
 
-  Lab 1  ✅ modelo   ✅ transferência   ✅ carga   ✅ índices
-  Lab 2  ✅ dump   ✅ cópia isolada   ✅ backup cifrado   ✅ TLS   ✅ renda cifrada
-  Lab 3  ✅ perfis   ✅ visão do atendimento   ✅ inventário   ✅ checklist
+  Lab 1  Modelagem e implementação
+    ✅  etapa 1   conta  O seu modelo e a transferência
+    ✅  etapa 2   conta  A carga e a transferência atômica
+    ✅  etapa 3   conta  O extrato rápido e o ADR
+  Lab 2  Backup, recuperação e criptografia
+    ✅  etapa 4   conta  O backup, o incidente e a recuperação
+    ✅  etapa 5   conta  O backup cifrado e a chave no cofre
+    ✅  etapa 6   conta  A conexão com TLS
+    ✅  etapa 7   conta  A renda cifrada e o relatório
+  Lab 3  Governança, acessos e consolidação
+    ✅  etapa 8   conta  O inventário dos dados
+    ✅  etapa 9   conta  Os perfis, a visão e os testes de acesso
+    ✅  etapa 10  conta  O checklist e o ADR revisado
+  Extras (opcionais, não contam)
+    ⬜  etapa 11  extra  Recuperação até um instante (PITR)
 
-  🏁 Os três labs estão feitos. Os entregáveis de cada um aparecem no make conferir (l=1, 2 e 3).
-  O detalhe de um lab, item por item: make conferir l=3   (1, 2 ou 3)
+  Etapas que contam: 10 de 10
+
+  Chamados do dia a dia  (abra um com: make cenario c=j1)
+  ...
+
+  🏁 As etapas que contam estão feitas. Agora, os chamados: make cenario c=j1
+  O detalhe de uma etapa: make conferir e=1   (ou de um lab inteiro: make conferir l=1)
 ```
 
 Tudo em ✅ e a bandeira 🏁: os três labs estão feitos.

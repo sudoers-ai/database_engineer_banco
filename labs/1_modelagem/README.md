@@ -53,9 +53,10 @@ make status
 ...
   Tudo no ar. Veja onde voce parou com: make status
 
-  producao   no ar   PostgreSQL 17.11   banco_sudoers: 7510 kB   porta 5470
+  producao   no ar   PostgreSQL 16.16   banco_sudoers: 7510 kB   porta 5470
 
-  Lab 1  ⬜ modelo   ⬜ transferência   ⬜ carga   ⬜ índices
+  Lab 1  Modelagem e implementação
+    ⬜  etapa 1   conta  O seu modelo e a transferência
 ...
 ```
 
@@ -96,7 +97,7 @@ Um banco de verdade tem muito mais. Aqui, de propósito:
 
 * só **transferência interna**, sem PIX, TED, boleto, tarifa, limite ou agendamento;
 * o dinheiro "de fora" entra por **aportes**: um crédito sem transferência, feito na abertura da conta;
-* uma moeda só (real) e nenhum juro;
+* só o real (não há câmbio) e nenhum juro;
 * o "app" é simulado: você chama a função de transferência pelo psql, e o `make carga` faz o papel de muitos clientes ao mesmo tempo;
 * todos os dados são **sintéticos**. O CPF tem o dígito verificador errado de propósito e nunca coincide com o de uma pessoa real.
 
@@ -349,6 +350,16 @@ COMMENT
 
 Funções criadas: banco.transferir(...) e banco.auditoria().
 ```
+
+### ✅ Etapa 1 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=1
+```
+
+Confere o seu desenho (`entregas/meu_modelo.dbml`, da seção 1.2), as tabelas e as funções criadas.
 
 ---
 
@@ -718,6 +729,16 @@ Uma transferência só, mesmo com as duas chegando juntas. Sem a trava e o
 
 Feche a janela B (`\q`).
 
+### ✅ Etapa 2 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=2
+```
+
+Confere a carga, a auditoria e a transferência: atômica, sem cobrar duas vezes e sem saldo negativo.
+
 ---
 
 ## 1.9 Consultas, índices e planos de execução
@@ -941,6 +962,18 @@ depois, o resultado da auditoria). A seção "Por que um banco relacional"
 pede que você compare com bancos não relacionais (documento, chave-valor)
 **em conceito**: o que cada um faria bem ou mal neste caso.
 
+### ✅ Etapa 3 do passo a passo
+
+🖥️ **No seu terminal:**
+
+```bash
+make conferir e=3
+```
+
+Confere o índice do extrato e o ADR preenchido (seções 1 a 5).
+
+---
+
 ### ✔️ Confira o Lab 1
 
 Todo lab termina do mesmo jeito: com o `make conferir` dele. Ele olha o
@@ -957,12 +990,14 @@ make conferir l=1
 ```
 Conferindo o Lab 1 - Modelagem e implementação
 
+  ✅ o seu modelo: entregas/meu_modelo.dbml, com 4 tabelas
   ✅ modelo criado: clientes, contas, transferencias, lancamentos
   ✅ funções transferir() e auditoria() criadas
+  ✅ as regras do banco: chave de idempotência única, contas com CHECK e chave estrangeira
   ✅ carga sintética: 812004 lançamentos
-  ✅ índice para o extrato (lancamentos começando por conta_id)
   ✅ produção: as 4 invariantes financeiras fecham
   ✅ transferência: débito e crédito, repetição ignorada e rollback no saldo insuficiente
+  ✅ índice para o extrato (lancamentos começando por conta_id)
   ✅ entregável: entregas/adr.md
 
 ✅ Lab 1 conferido.
@@ -973,8 +1008,10 @@ O que cada linha quer dizer:
 
 | Linha | O que foi conferido | Onde você fez |
 |---|---|---|
+| o seu modelo | `entregas/meu_modelo.dbml` existe, tem pelo menos 4 tabelas ligadas e não é a cópia da referência | 1.2 |
 | modelo criado | as quatro tabelas existem no schema `banco` | 1.4 |
 | funções `transferir()` e `auditoria()` | as duas funções existem | 1.5 |
+| as regras do banco | a chave de idempotência é única e as contas têm `CHECK` e chave estrangeira | 1.4 |
 | carga sintética | há pelo menos 800 mil lançamentos | 1.6 |
 | índice para o extrato | existe um índice em `lancamentos` que começa por `conta_id` | 1.9 |
 | as 4 invariantes financeiras fecham | a `auditoria()` devolve as quatro regras em `t` | 1.6 |
@@ -1007,14 +1044,31 @@ make status
 ```
 
 ```
-  producao   no ar   PostgreSQL 17.12   banco_sudoers: 215 MB   porta 5470
+  producao   no ar   PostgreSQL 16.16   banco_sudoers: 216 MB   porta 5470
 
-  Lab 1  ✅ modelo   ✅ transferência   ✅ carga   ✅ índices
-  Lab 2  ⬜ dump   ⬜ cópia isolada   ⬜ backup cifrado   ⬜ TLS   ⬜ renda cifrada
-  Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
+  Lab 1  Modelagem e implementação
+    ✅  etapa 1   conta  O seu modelo e a transferência
+    ✅  etapa 2   conta  A carga e a transferência atômica
+    ✅  etapa 3   conta  O extrato rápido e o ADR
+  Lab 2  Backup, recuperação e criptografia
+    ⬜  etapa 4   conta  O backup, o incidente e a recuperação
+    ⬜  etapa 5   conta  O backup cifrado e a chave no cofre
+    ⬜  etapa 6   conta  A conexão com TLS
+    ⬜  etapa 7   conta  A renda cifrada e o relatório
+  Lab 3  Governança, acessos e consolidação
+    ⬜  etapa 8   conta  O inventário dos dados
+    ⬜  etapa 9   conta  Os perfis, a visão e os testes de acesso
+    ⬜  etapa 10  conta  O checklist e o ADR revisado
+  Extras (opcionais, não contam)
+    ⬜  etapa 11  extra  Recuperação até um instante (PITR)
 
-  ➡️  Continue no Lab 2 - Backup, recuperação e criptografia: labs/2_backup_criptografia/README.md
-  O detalhe de um lab, item por item: make conferir l=2   (1, 2 ou 3)
+  Etapas que contam: 3 de 10
+
+  Chamados do dia a dia  (abra um com: make cenario c=j1)
+  ...
+
+  ➡️  Continue na etapa 4 - O backup, o incidente e a recuperação: labs/2_backup_criptografia/README.md
+  O detalhe de uma etapa: make conferir e=4   (ou de um lab inteiro: make conferir l=1)
 ```
 
 O Lab 1 está inteiro em ✅, e a linha com ➡️ já aponta para o próximo

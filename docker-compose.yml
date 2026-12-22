@@ -1,7 +1,7 @@
 # ==========================================================================
 # Banco Sudoers - Database Engineering (Bloco B5)
 #
-#   producao   PostgreSQL 17 - o banco do Banco Sudoers. Nasce com o banco
+#   producao   PostgreSQL 16 - o banco do Banco Sudoers. Nasce com o banco
 #              banco_sudoers VAZIO: o Lab 1 cria o modelo e carrega os dados.
 #
 # Volumes (cada um com um papel, e separados de proposito):
@@ -17,8 +17,9 @@ name: database_engineer_banco
 services:
   producao:
     # A imagem pode vir de outro registro (ex.: o registro interno da empresa).
-    # Troque no .env, nunca aqui: IMAGEM_POSTGRES=registro.interno/library/postgres:17
-    image: ${IMAGEM_POSTGRES:-postgres:17}
+    # Troque no .env, nunca aqui: IMAGEM_POSTGRES=registro.interno/pgvector/pgvector:pg16
+    # O padrão é o Postgres único da família de imagens da Liga (veja liga.versao).
+    image: ${IMAGEM_POSTGRES:-pgvector/pgvector:pg16}
     container_name: dbb_producao
     hostname: producao
     entrypoint: ["bash", "/repo/infra/entrypoint.sh"]

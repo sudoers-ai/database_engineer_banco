@@ -1,5 +1,7 @@
 # 🏦 Banco Sudoers — Database Engineering
 
+<!-- JORNADA_NOME: pendente -->
+
 > **Bloco B5 — Dados: Modelagem, Armazenamento e Governança.** Trilha prática
 > em três laboratórios de 3 horas. Você só precisa de Docker: tudo roda em
 > containers na sua máquina, com dados 100% sintéticos.
@@ -39,12 +41,12 @@ e documentação de governança**.
 
 ## 🏗️ O ambiente
 
-Um servidor PostgreSQL 17 num container, com três "discos" separados de
+Um servidor PostgreSQL 16 num container, com três "discos" separados de
 propósito:
 
 ```
                  ┌───────────────────────────────────────────┐
-  make psql ───► │  producao  (PostgreSQL 17)                │
+  make psql ───► │  producao  (PostgreSQL 16)                │
   make carga     │  localhost:5470                           │
   (o "app")      │                                           │
                  │  banco_sudoers     o banco do Banco       │
@@ -200,11 +202,11 @@ Ele sobe o banco e testa, dentro do container, tudo o que os labs vão usar:
 ...
 Preflight: as ferramentas dos três labs
 
-  ✅ PostgreSQL no ar 17.11 (Debian 17.11-1.pgdg13+2)
-  ✅ pg_dump e pg_restore (Lab 2) pg_dump (PostgreSQL) 17.11 (Debian 17.11-1.pgdg13+2)
-  ✅ pgbench, para a carga (Lab 2) pgbench (PostgreSQL) 17.11 (Debian 17.11-1.pgdg13+2)
+  ✅ PostgreSQL no ar 16.16 (Debian 16.16-1.pgdg13+1)
+  ✅ pg_dump e pg_restore (Lab 2) pg_dump (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
+  ✅ pgbench, para a carga (Lab 2) pgbench (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
   ✅ gpg, cifra o backup (Lab 2) gpg (GnuPG) 2.4.7
-  ✅ openssl, certificados TLS (Lab 2) OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)
+  ✅ openssl, certificados TLS (Lab 2) OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
   ✅ pgcrypto disponível (Lab 2) versão 1.3
   ✅ pasta /backup gravável (cópias) ok
   ✅ pasta /cofre gravável (chaves) permissão 700
@@ -224,14 +226,31 @@ make status
 ```
 
 ```
-  producao   no ar   PostgreSQL 17.12   banco_sudoers: 7582 kB   porta 5470
+  producao   no ar   PostgreSQL 16.16   banco_sudoers: 7582 kB   porta 5470
 
-  Lab 1  ⬜ modelo   ⬜ transferência   ⬜ carga   ⬜ índices
-  Lab 2  ⬜ dump   ⬜ cópia isolada   ⬜ backup cifrado   ⬜ TLS   ⬜ renda cifrada
-  Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
+  Lab 1  Modelagem e implementação
+    ⬜  etapa 1   conta  O seu modelo e a transferência
+    ⬜  etapa 2   conta  A carga e a transferência atômica
+    ⬜  etapa 3   conta  O extrato rápido e o ADR
+  Lab 2  Backup, recuperação e criptografia
+    ⬜  etapa 4   conta  O backup, o incidente e a recuperação
+    ⬜  etapa 5   conta  O backup cifrado e a chave no cofre
+    ⬜  etapa 6   conta  A conexão com TLS
+    ⬜  etapa 7   conta  A renda cifrada e o relatório
+  Lab 3  Governança, acessos e consolidação
+    ⬜  etapa 8   conta  O inventário dos dados
+    ⬜  etapa 9   conta  Os perfis, a visão e os testes de acesso
+    ⬜  etapa 10  conta  O checklist e o ADR revisado
+  Extras (opcionais, não contam)
+    ⬜  etapa 11  extra  Recuperação até um instante (PITR)
+
+  Etapas que contam: 0 de 10
+
+  Chamados do dia a dia  (abra um com: make cenario c=j1)
+  ...
 
   ➡️  Você está no começo da trilha. Abra o roteiro do Lab 1: labs/1_modelagem/README.md
-  O detalhe de um lab, item por item: make conferir l=1   (1, 2 ou 3)
+  O detalhe de uma etapa: make conferir e=1   (ou de um lab inteiro: make conferir l=1)
 ```
 
 É o seu "onde eu parei?". Leia assim:
@@ -291,8 +310,9 @@ Todo bloco de comando dos roteiros diz **onde** ele deve ser colado:
 | Colar blocos de comando | `Ctrl+Shift+V` ou botão direito | `Ctrl+Shift+V` |
 | Editar as entregas | `code .` ou `explorer.exe .` no Ubuntu | o editor que preferir |
 
-Cada roteiro começa com uma tabela de tempo e termina com o
-`make conferir`, que confere o estado do banco (não o que você digitou).
+Cada roteiro começa com uma tabela de tempo, tem uma conferência ao fim de
+cada **etapa** (`make conferir e=N`) e outra ao fim do lab. As duas olham o
+estado do banco e dos arquivos (não o que você digitou).
 
 ---
 
@@ -305,6 +325,25 @@ Cada roteiro começa com uma tabela de tempo e termina com o
 | 1 | [Modelagem e implementação](./labs/1_modelagem/README.md) | 180 min | `make conferir l=1` + o seu ADR |
 | 2 | [Backup, recuperação e criptografia](./labs/2_backup_criptografia/README.md) | 180 min | `make conferir l=2` + o relatório de recuperação |
 | 3 | [Governança, acessos e consolidação](./labs/3_governanca/README.md) | 180 min | `make conferir l=3` + inventário, checklist e apresentação |
+
+### As etapas do passo a passo
+
+Os três labs se dividem em 10 etapas que **contam** e uma **extra**, que é
+opcional e não conta. Cada uma tem a sua conferência.
+
+| Etapa | O que você entrega | Lab | Conta ou extra | Confira |
+|---|---|---|---|---|
+| 1 | o seu modelo, as tabelas e as funções | 1 (1.1 a 1.5) | conta | `make conferir e=1` |
+| 2 | a carga e a transferência atômica | 1 (1.6 a 1.8) | conta | `make conferir e=2` |
+| 3 | o índice do extrato e o ADR | 1 (1.9 e 1.10) | conta | `make conferir e=3` |
+| 4 | o backup, o incidente e a recuperação | 2 (2.1 a 2.7) | conta | `make conferir e=4` |
+| 5 | o backup cifrado e a chave no cofre | 2 (2.8 e 2.9) | conta | `make conferir e=5` |
+| 6 | a conexão com TLS | 2 (2.10) | conta | `make conferir e=6` |
+| 7 | a renda cifrada, o relatório e a estratégia | 2 (2.11 e 2.12) | conta | `make conferir e=7` |
+| 8 | o inventário dos dados | 3 (3.1 e 3.2) | conta | `make conferir e=8` |
+| 9 | os perfis, a visão e os testes de acesso | 3 (3.3 a 3.5) | conta | `make conferir e=9` |
+| 10 | o checklist e o ADR revisado | 3 (3.6) | conta | `make conferir e=10` |
+| 11 | a recuperação até um instante (PITR) | [demonstração](./demos/pitr/README.md) | extra | `make conferir e=11` |
 
 ### Entre uma aula e outra
 
@@ -331,8 +370,9 @@ que você digitou. E só **leem**: nada é alterado, então pode rodar quantas
 vezes quiser.
 
 ```bash
-make status          # onde eu parei?  o banco e o resumo de cada lab
-make conferir l=2    # fiz certo?      um lab (aqui, o 2), item por item
+make status          # onde eu parei?  o banco, as etapas e os chamados
+make conferir e=5    # fiz certo?      uma etapa (aqui, a 5)
+make conferir l=2    # fiz certo?      um lab inteiro (aqui, o 2), item por item
 ```
 
 ### `make status` — onde eu parei?
@@ -340,24 +380,47 @@ make conferir l=2    # fiz certo?      um lab (aqui, o 2), item por item
 É o comando do **começo** de cada aula. Este é o de quem terminou o Lab 1:
 
 ```
-  producao   no ar   PostgreSQL 17.12   banco_sudoers: 215 MB   porta 5470
+  producao   no ar   PostgreSQL 16.16   banco_sudoers: 216 MB   porta 5470
 
-  Lab 1  ✅ modelo   ✅ transferência   ✅ carga   ✅ índices
-  Lab 2  ⬜ dump   ⬜ cópia isolada   ⬜ backup cifrado   ⬜ TLS   ⬜ renda cifrada
-  Lab 3  ⬜ perfis   ⬜ visão do atendimento   ⬜ inventário   ⬜ checklist
+  Lab 1  Modelagem e implementação
+    ✅  etapa 1   conta  O seu modelo e a transferência
+    ✅  etapa 2   conta  A carga e a transferência atômica
+    ✅  etapa 3   conta  O extrato rápido e o ADR
+  Lab 2  Backup, recuperação e criptografia
+    ⬜  etapa 4   conta  O backup, o incidente e a recuperação
+    ⬜  etapa 5   conta  O backup cifrado e a chave no cofre
+    ⬜  etapa 6   conta  A conexão com TLS
+    ⬜  etapa 7   conta  A renda cifrada e o relatório
+  Lab 3  Governança, acessos e consolidação
+    ⬜  etapa 8   conta  O inventário dos dados
+    ⬜  etapa 9   conta  Os perfis, a visão e os testes de acesso
+    ⬜  etapa 10  conta  O checklist e o ADR revisado
+  Extras (opcionais, não contam)
+    ⬜  etapa 11  extra  Recuperação até um instante (PITR)
 
-  ➡️  Continue no Lab 2 - Backup, recuperação e criptografia: labs/2_backup_criptografia/README.md
-  O detalhe de um lab, item por item: make conferir l=2   (1, 2 ou 3)
+  Etapas que contam: 3 de 10
+
+  Chamados do dia a dia  (abra um com: make cenario c=j1)
+  ...
+
+  ➡️  Continue na etapa 4 - O backup, o incidente e a recuperação: labs/2_backup_criptografia/README.md
+  O detalhe de uma etapa: make conferir e=4   (ou de um lab inteiro: make conferir l=1)
 ```
 
 ✅ é o que já está feito, ⬜ o que falta, e a linha com ➡️ diz qual roteiro
-abrir.
+abrir. Depois das etapas vêm os [chamados](#-os-chamados-do-dia-a-dia).
 
-### `make conferir l=N` — fiz certo?
+Nas etapas que pedem um documento, o ✅ do `make status` segue a mesma regra
+do `make conferir`: o modelo em branco, sem os `(preencha)` ou com um campo
+`(preencha: ...)` esquecido não conta.
 
-É o comando do **fim** de cada lab (o roteiro lembra você), e serve também no
-meio, para ver o que ainda falta. O `N` é o número do lab: 1, 2 ou 3. Ele
-mostra um item por linha:
+### `make conferir` — fiz certo?
+
+`make conferir e=N` é o comando do fim de cada **etapa** (o roteiro lembra
+você): o entregável dela precisa estar preenchido. `make conferir l=N` é o do
+fim de cada **lab** (1, 2 ou 3), e serve também no meio, para ver o que ainda
+falta: ali um entregável por preencher é só um lembrete. Os dois mostram um
+item por linha:
 
 | Símbolo | Quer dizer | O que fazer |
 |---|---|---|
@@ -370,9 +433,9 @@ Por exemplo, quem chega ao Lab 3 e ainda não criou os perfis vê:
 ```
 Conferindo o Lab 3 - Governança, acessos e consolidação
 
+  ⚠️  entregável: falta entregas/inventario.md (o inventário dos dados). Copie de templates/ e preencha
   ❌ faltam perfis ou usuários (seção 3.3: 01_perfis.sql)
   ❌ falta a visão banco.vw_atendimento_transferencias (seção 3.4)
-  ⚠️  entregável: falta entregas/inventario.md (o inventário dos dados). Copie de templates/ e preencha
   ⚠️  entregável: falta entregas/checklist_controles.md (requisito, controle, evidência e pendência). Copie de templates/ e preencha
   ⚠️  entregável: entregas/adr.md ainda tem campos (preencha)
 
@@ -392,7 +455,8 @@ O que cada conferência olha:
 | Comando | Roteiro | O que é conferido |
 |---|---|---|
 | `make preflight` | [este README](#4-rode-o-preflight) | antes da primeira aula: Docker, porta, memória e as ferramentas dos três labs |
-| `make conferir l=1` | [Lab 1](./labs/1_modelagem/README.md) | as tabelas, as funções, a carga, o índice do extrato, as 4 invariantes e uma transferência de teste (desfeita no fim); o ADR |
+| `make conferir e=N` | a tabela [das etapas](#as-etapas-do-passo-a-passo) | só a etapa `N`, com o entregável dela |
+| `make conferir l=1` | [Lab 1](./labs/1_modelagem/README.md) | o seu modelo, as tabelas, as funções, a carga, o índice do extrato, as 4 invariantes e uma transferência de teste (desfeita no fim); o ADR |
 | `make conferir l=2` | [Lab 2](./labs/2_backup_criptografia/README.md) | o backup cifrado e a chave que o abre, a cópia isolada e a produção com as invariantes fechando, o TLS com `verify-full`, a renda cifrada; o relatório e a estratégia |
 | `make conferir l=3` | [Lab 3](./labs/3_governanca/README.md) | os perfis e os usuários, os privilégios de cada um, a visão do atendimento; o inventário, o checklist e o ADR revisado |
 
@@ -406,7 +470,7 @@ O que cada conferência olha:
 3. Rode `make status` e leia a linha com ➡️.
 4. Abra o roteiro que ela indica e continue de onde parou. Na dúvida sobre o
    que já fez dentro do lab, `make conferir l=N` mostra item por item.
-5. Ao terminar o lab, rode o `make conferir l=N` dele.
+5. Ao terminar uma etapa, `make conferir e=N`; ao terminar o lab, `make conferir l=N`.
 6. Ao fim da aula, `make derruba` para o container e **mantém** tudo.
 
 ---
@@ -561,14 +625,42 @@ Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva noss
 
 ---
 
+## 🚨 Os chamados do dia a dia
+
+Depois da trilha (ou quando quiser, com o banco no ar), chegam os chamados:
+problemas de verdade, criados no seu ambiente, para você diagnosticar e
+resolver. São nove, em três níveis.
+
+```bash
+make cenarios          # a lista: abertos, resolvidos e as dicas vistas
+make cenario c=j1      # abre o chamado j1 e mostra o pedido
+make dica c=j1         # a próxima dica (são três)
+make conferir c=j1     # resolveu? sem estragar o resto?
+make cenario c=0       # desfaz os chamados abertos (os seus arquivos ficam)
+```
+
+| Nível | Chamados |
+|---|---|
+| 🟢 Júnior | `j1` a transferência que não termina · `j2` o acesso do suporte ao extrato · `j3` o backup que diz OK |
+| 🟡 Pleno | `p1` a tabela que só cresce · `p2` cobrado duas vezes · `p3` deadlock no fim do mês |
+| 🔴 Sênior | `s1` o extrato sumiu · `s2` extrato que ninguém reescreve · `s3` mudança sem janela |
+
+Cada chamado trabalha num banco próprio (`cham_j1`, `cham_p2`...), uma cópia
+pequena do Banco Sudoers: o banco dos labs e as suas entregas não são tocados.
+O repositório não sabe de tokens. O relógio, o preço das dicas e os tokens de
+conhecimento são da Jornada.
+
+---
+
 ## 🧰 Comandos do dia a dia
 
 ```bash
 make ajuda          # lista todos os comandos
-make status         # onde eu parei? o banco, o resumo de cada lab e o próximo roteiro
+make status         # onde eu parei? o banco, as etapas, os chamados e o próximo passo
 make psql           # entra no banco
 make carga t=30     # simula 30 segundos de transferências pelo "app"
-make conferir l=2   # fiz certo? confere o Lab 2, item por item
+make conferir e=5   # fiz certo? confere a etapa 5 (l=2 confere o Lab 2 inteiro)
+make cenario c=j1   # abre um chamado do dia a dia
 make derruba        # para tudo, MANTENDO os dados (use ao fim da aula)
 make subir          # volta de onde parou
 make limpar         # APAGA banco, backups e chaves (pede confirmação)
@@ -579,12 +671,13 @@ make diagnostico    # relatório para mandar ao instrutor
 
 ## 🤝 Contribuição
 
-Antes de enviar uma mudança nos roteiros, rode as duas conferências de quem
+Antes de enviar uma mudança nos roteiros, rode as conferências de quem
 mantém o repositório (precisam de Python 3 na máquina; o aluno não precisa):
 
 ```bash
 python3 tests/conferir_docs.py                            # links, âncoras e comandos make (sem Docker)
 make limpar SIM=1 && python3 tests/seguir_trilha.py       # executa os três labs, como um aluno (~2 min)
+make testar-conferencias SIM=1                            # tenta enganar o conferir e o status (APAGA o banco)
 ```
 
 O `seguir_trilha.py` roda cada bloco marcado com `<!-- rodar: ... -->` nos
