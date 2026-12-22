@@ -15,7 +15,7 @@
 | Duração | 180 min | 180 min | 180 min (45 de apresentações) |
 | Entregáveis | `meu_modelo.dbml`, `adr.md` | `relatorio_lab2.md` (e a `estrategia_backup.md` da Aula 03) | `inventario.md`, `checklist_controles.md`, `adr.md` revisado, apresentação |
 | Conferência automática | `make conferir l=1` | `make conferir l=2` | `make conferir l=3` |
-| Quem faltou | — | `make gabarito l=1` | `make gabarito l=2` |
+| Quem faltou | — | `make ponto-de-partida l=1` | `make ponto-de-partida l=2` |
 
 Critério de sucesso da trilha: a turma entrega **modelo de dados,
 justificativa das decisões, banco implementado, recuperação comprovada,
@@ -50,12 +50,12 @@ usam só PostgreSQL.
 
 * [ ] Rode a trilha inteira na sua máquina, do zero, em uns 3 minutos:
   `make limpar SIM=1 && python3 tests/seguir_trilha.py` (precisa de Python 3). Depois apague as cópias que o teste deixa em `entregas/`.
-* [ ] Deixe um ambiente no fim de cada lab para demonstrar: `make gabarito l=1` (ou 2, 3).
+* [ ] Deixe um ambiente no fim de cada lab para demonstrar: `make ponto-de-partida l=1` (ou 2, 3).
 
 ### No começo de cada aula (5 min)
 
 * [ ] `make subir && make status` na tela, e peça o mesmo à turma.
-* [ ] Quem está sem o lab anterior: `make gabarito l=N` (o Lab 1 leva ~20 s; o Lab 2 leva ~40 s).
+* [ ] Quem está sem o lab anterior: `make ponto-de-partida l=N` (o Lab 1 leva ~20 s; o Lab 2 leva ~40 s).
 
 ## Cronograma detalhado
 

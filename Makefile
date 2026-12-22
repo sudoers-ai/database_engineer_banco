@@ -17,7 +17,7 @@ r     ?= 20
 $(shell [ -f .env ] || cp .env.example .env 2>/dev/null)
 
 .PHONY: ajuda verificar preflight instalar subir status derruba limpar logs consertar \
-        diagnostico psql bash sql carga conferir gabarito cenario dica cenarios \
+        diagnostico psql bash sql carga conferir ponto-de-partida cenario dica cenarios \
         testar-cenarios testar-trilha testar-conferencias testar-docs guarda-apagar testar-sem-solucao testar-com-solucao
 
 ajuda:  ## mostra esta ajuda
@@ -90,9 +90,9 @@ conferir:    ## fiz certo? uma etapa (e=1), um chamado (c=j1) ou um lab inteiro 
 	 elif [ -n "$(e)" ]; then bash scripts/conferir.sh etapa "$(e)"; \
 	 else bash scripts/conferir.sh lab "$(l)"; fi
 
-gabarito:    ## ATALHO para quem faltou: deixa o banco como no FIM do lab (make gabarito l=1)
-	@test -n "$(l)" || (echo "uso: make gabarito l=1   (o lab que voce perdeu: 1 ou 2)" && exit 1)
-	@bash scripts/gabarito.sh $(l)
+ponto-de-partida: ## para quem faltou: a Liga restaura o banco do fim do lab (make ponto-de-partida l=1)
+	@test -n "$(l)" || (echo "uso: make ponto-de-partida l=1   (o lab que voce perdeu: 1 ou 2)" && exit 1)
+	@bash scripts/ponto_de_partida.sh $(l)
 
 # ------------------------------------------------------ chamados do dia a dia
 cenario:     ## abre um chamado do dia a dia (make cenario c=j1); c=0 desfaz os abertos
@@ -118,6 +118,7 @@ testar-conferencias: ## (manutencao) APAGA o banco: tenta enganar o conferir e o
 
 testar-docs: ## (manutencao) sentinela dos textos: links, comandos, familia e imagem fixadas, palavras proibidas
 	@python3 tests/conferir_docs.py
+	@python3 tests/testar_ponto_de_partida.py
 	@bash scripts/testar_docs.sh
 
 # A prova apaga o banco e refaz o seu trabalho para testar do zero: so no CI (CI=true)

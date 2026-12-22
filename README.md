@@ -18,7 +18,7 @@ recupera no Lab 2 e governa no Lab 3.
 
 > 📦 **O que já vem pronto neste repositório:**
 >
-> * os **scripts** do ambiente, da conferência (`make conferir`) e da recuperação de quem faltou (`make gabarito`);
+> * os **scripts** do ambiente, da conferência (`make conferir`) e da recuperação de quem faltou (`make ponto-de-partida`);
 > * o **gerador de dados sintéticos**, que você executa no Lab 1 (10 mil clientes, 12 mil contas e 400 mil transferências, sempre os mesmos números);
 > * os **roteiros de segurança** do Lab 2, que guiam a criação das chaves e dos certificados de treinamento. Nenhuma chave ou certificado vem no repositório: você os cria no próprio lab.
 >
@@ -356,9 +356,8 @@ make subir       # no começo da próxima: volta de onde parou
 make status      # onde eu parei?
 ```
 
-> **Faltou numa aula?** `make gabarito l=1` deixa o banco como no fim do
-> Lab 1 (`l=2` como no fim do Lab 2), rodando os mesmos arquivos do
-> roteiro. Leia o roteiro que você perdeu mesmo assim: as perguntas dele
+> **Faltou numa aula?** Com `make ponto-de-partida l=1` a Liga restaura o
+> banco do fim do Lab 1 para você seguir (`l=2`, o do fim do Lab 2). Leia o roteiro que você perdeu mesmo assim: as perguntas dele
 > caem na apresentação do Lab 3.
 
 ---

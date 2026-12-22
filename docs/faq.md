@@ -104,8 +104,8 @@ guardado como `j1.anterior`). `make cenario c=0` desfaz todos os abertos.
 
 ### Faltei numa aula
 
-`make gabarito l=1` deixa o banco como no fim do Lab 1. `l=2` faz o mesmo
-para o fim do Lab 2 (e faz o Lab 1 antes, se precisar). Leia o roteiro
+Com `make ponto-de-partida l=1` a Liga restaura o banco do fim do Lab 1 para
+você seguir. `l=2` faz o mesmo para o fim do Lab 2 (e o do Lab 1 antes, se precisar). Leia o roteiro
 perdido mesmo assim: as perguntas dele caem na apresentação.
 
 ### Quero recomeçar um lab do zero

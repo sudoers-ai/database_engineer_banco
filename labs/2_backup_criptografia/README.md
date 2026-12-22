@@ -20,7 +20,7 @@ com o banco e um dado sensível guardado no disco.
 * proteger um campo em repouso e entender o que isso **não** protege.
 
 **Pré-requisitos:** o Lab 1 concluído (`make conferir l=1`). Faltou? Rode
-`make gabarito l=1`.
+`make ponto-de-partida l=1`.
 
 | Seção | Atividade | Tempo |
 |---|---|---|

@@ -55,7 +55,7 @@ Enter, e só então cole o resto do bloco.
 | `make dica c=j1` | a próxima dica do chamado |
 | `make conferir c=j1` | o chamado foi resolvido? |
 | `make cenarios` | a lista dos chamados, com os abertos, os resolvidos e as dicas vistas |
-| `make gabarito l=1` | para quem faltou: deixa o banco como no fim do Lab 1 (ou `l=2`, `l=3`), rodando os mesmos arquivos dos roteiros |
+| `make ponto-de-partida l=1` | para quem faltou: a Liga restaura o banco do fim do Lab 1 (ou `l=2`, `l=3`) para você seguir |
 
 Como ler a saída dos dois (✅, ❌, ⚠️ e a linha `make: *** [...] Error 1`):
 [Onde eu parei? Fiz certo?](../README.md#-onde-eu-parei-fiz-certo).

@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # ==========================================================================
-# ATALHO para quem faltou a uma aula: deixa o banco como ele estaria no FIM
+# PONTO DE PARTIDA para quem faltou a uma aula: a Liga restaura o banco do fim
 # do lab indicado, rodando os mesmos arquivos e comandos dos roteiros (sem o
 # incidente do Lab 2). Depois, siga o proximo lab normalmente.
 #
-#   scripts/gabarito.sh 1   modelo, transferencia, carga e indices
-#   scripts/gabarito.sh 2   + backup cifrado, copia isolada, TLS e renda cifrada
-#   scripts/gabarito.sh 3   + perfis, visao do atendimento
+#   scripts/ponto_de_partida.sh 1   modelo, transferencia, carga e indices
+#   scripts/ponto_de_partida.sh 2   + backup cifrado, copia isolada, TLS e renda cifrada
+#   scripts/ponto_de_partida.sh 3   + perfis, visao do atendimento
 #
-# Cada passo so roda se ainda nao foi feito: pode rodar de novo.
+# Cada lab so e restaurado se ainda nao foi feito: pode rodar de novo, mesmo
+# depois de cair no meio. ANTES de mexer no banco, o script anota em
+# /cofre/ponto_de_partida as etapas sem entregavel (2, 4, 5, 6 e 9) que ainda
+# nao passavam: elas nao contam no make conferir nem no make status. O que
+# ja passava continua contando.
 # ==========================================================================
 set -euo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh
 l="${1:-}"
-case "$l" in 1|2|3) ;; *) echo "uso: make gabarito l=1   (1, 2 ou 3)"; exit 1 ;; esac
+case "$l" in 1|2|3) ;; *) echo "uso: make ponto-de-partida l=1   (1, 2 ou 3)"; exit 1 ;; esac
 no_ar || { erro "o banco não está no ar. Rode: make subir"; exit 1; }
 
 passo() { echo -e "\n${N}▶ $*${F}"; }
@@ -26,8 +30,47 @@ lab1_feito() {
   [ "$(sql "SELECT count(*) FROM pg_indexes WHERE indexname = 'idx_lancamentos_conta_data'")" = 1 ]
 }
 
+# a etapa ja passa no banco, pela mesma regra do make conferir (sem a marca)
+passa() { bash scripts/conferir.sh banco "$1" >/dev/null 2>&1; }
+renda_cifrada() {
+  sql_v "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'banco' AND table_name = 'clientes' AND column_name = 'renda_cifrada')
+         AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'banco' AND table_name = 'clientes' AND column_name = 'renda_mensal')"
+}
+lab2_feito() { passa 4 && passa 5 && passa 6 && renda_cifrada; }
+lab3_feito() { passa 9; }
+
+# ------------------------------------------------------------- a anotacao
+# o que sera restaurado (recriar o Lab 1 apaga o schema, entao refaz os outros)
+r1=""; r2=""; r3=""
+lab1_feito || r1=1
+if [ "$l" -ge 2 ] && { [ -n "$r1" ] || ! lab2_feito; }; then r2=1; fi
+if [ "$l" = 3 ] && { [ -n "$r1" ] || ! lab3_feito; }; then r3=1; fi
+
+# das etapas do que sera restaurado, as que ainda nao passam
+faltam=""
+falta() { passa "$1" || faltam="$faltam $1"; }
+[ -z "$r1" ] || falta 2
+[ -z "$r2" ] || { falta 4; falta 5; falta 6; }
+[ -z "$r3" ] || falta 9
+# recriar o Lab 1 devolve a producao de quem parou depois do incidente do Lab 2:
+# a etapa 4 passaria sem a recuperacao dele
+if [ -n "$r1" ] && [ -z "$r2" ] && existe /backup/dumps/globais.sql && sql_v "SELECT true" banco_restaurado; then
+  falta 4
+fi
+
+# gravada ANTES de restaurar: se cair no meio, ela ja esta la
+if [ -n "$faltam" ]; then
+  pg "touch $MARCA; for e in$faltam; do grep -qx \$e $MARCA || echo \$e >> $MARCA; done"
+fi
+
+restaurado() {  # restaurado roteiro-seguinte: a despedida
+  echo
+  [ -z "$1" ] || echo "  A Liga restaurou o banco do fim do laboratório anterior para você seguir."
+  echo "  Siga em $2"; echo
+}
+
 # ------------------------------------------------------------------- lab 1
-if lab1_feito; then
+if [ -z "$r1" ]; then
   ok "Lab 1 já está feito: o modelo, a carga e os índices existem"
 else
   passo "Lab 1: recriando o modelo do zero (o schema banco é apagado e recriado)"
@@ -37,9 +80,12 @@ else
   done
   ok "Lab 1 pronto"
 fi
-[ "$l" = 1 ] && { echo; echo "  Siga em labs/2_backup_criptografia/README.md"; echo; exit 0; }
+[ "$l" = 1 ] && { restaurado "$r1" labs/2_backup_criptografia/README.md; exit 0; }
 
 # ------------------------------------------------------------------- lab 2
+if [ -z "$r2" ]; then
+  ok "Lab 2 já está feito: o backup cifrado, a cópia isolada e o TLS existem"
+else
 passo "Lab 2: backups (/backup) e chave do backup (/cofre)"
 pg '
 mkdir -p /backup/dumps
@@ -59,7 +105,8 @@ gpg --batch -q --decrypt --passphrase-file /cofre/chave_backup /backup/dumps/ban
   | pg_restore -U sudoers -d banco_restaurado'
 ok "cópia isolada restaurada"
 
-if [ "$(sql "SHOW ssl")" != on ]; then
+# quem parou no meio da secao 2.10 tem o ssl ligado sem a regra que recusa
+if ! passa 6; then
   passo "Lab 2: AC de treinamento, certificado do servidor e TLS obrigatório"
   pg '
 mkdir -p /cofre/ac && cd /cofre/ac
@@ -90,7 +137,7 @@ if sql_v "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_sc
   docker exec -i "$CONTAINER" psql -X -q -v ON_ERROR_STOP=1 -U sudoers -d banco_sudoers >/dev/null <<'EOF'
 \set chave `cat /cofre/chave_campos`
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
-ALTER TABLE banco.clientes ADD COLUMN renda_cifrada bytea;
+ALTER TABLE banco.clientes ADD COLUMN IF NOT EXISTS renda_cifrada bytea;
 UPDATE banco.clientes SET renda_cifrada = pgp_sym_encrypt(renda_mensal::text, :'chave', 'cipher-algo=aes256')
 WHERE renda_mensal IS NOT NULL;
 ALTER TABLE banco.clientes DROP COLUMN renda_mensal;
@@ -99,13 +146,18 @@ EOF
 fi
 ok "renda guardada cifrada"
 ok "Lab 2 pronto"
-[ "$l" = 2 ] && { echo; echo "  Siga em labs/3_governanca/README.md"; echo; exit 0; }
+fi
+[ "$l" = 2 ] && { restaurado "$r1$r2" labs/3_governanca/README.md; exit 0; }
 
 # ------------------------------------------------------------------- lab 3
+if [ -z "$r3" ]; then
+  ok "Lab 3 já está feito: os perfis e a visão do atendimento existem"
+else
 passo "Lab 3: perfis de acesso e visão do atendimento"
 for f in 01_perfis 02_visao_atendimento; do
   echo "  make sql f=labs/3_governanca/sql/$f.sql"
   rodar_sql "labs/3_governanca/sql/$f.sql"
 done
 ok "Lab 3 pronto (os entregáveis em entregas/ continuam com você)"
+fi
 echo

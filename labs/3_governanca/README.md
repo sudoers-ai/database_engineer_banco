@@ -19,7 +19,7 @@ obedece. No fim, as equipes apresentam o trabalho dos três labs.
 * defender as decisões numa apresentação.
 
 **Pré-requisitos:** os Labs 1 e 2 concluídos (`make conferir l=2`). Faltou?
-`make gabarito l=2`.
+`make ponto-de-partida l=2`.
 
 | Seção | Atividade | Tempo |
 |---|---|---|
@@ -612,7 +612,7 @@ Ao fim da aula: `make derruba`. Para recomeçar a trilha do zero um dia,
 | `permission denied for database` com o `usr_app` | Os `GRANT`s não foram aplicados | Rode o `01_perfis.sql` de novo (ele pode ser repetido) |
 | `password authentication failed` | Você conectou sem o `.pgpass` (fora do servidor) | Rode os testes de login dentro do `make bash` |
 | `FATAL: pg_hba.conf rejects connection ... no encryption` | Faltou `sslmode=verify-full` (o TLS é obrigatório desde o Lab 2) | Use a variável `C` do roteiro |
-| `root certificate file "/cofre/ac/ac.crt" does not exist` | O TLS do Lab 2 não foi feito | `make gabarito l=2` |
+| `root certificate file "/cofre/ac/ac.crt" does not exist` | O TLS do Lab 2 não foi feito | `make ponto-de-partida l=2` |
 | Teste com `erro: ...` na coluna `obtido` | O comando falhou por outro motivo (ex.: tabela inexistente) | Leia a mensagem; confira `make conferir l=1` |
 | `relation "vw_atendimento_transferencias" does not exist` | Faltou o `02_visao_atendimento.sql` | Rode a seção 3.4 |
 

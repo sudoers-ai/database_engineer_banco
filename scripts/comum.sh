@@ -51,6 +51,11 @@ com_limite() {
 # comando dentro do container, como usuario postgres
 no_container() { docker exec -u postgres "$CONTAINER" bash -c "$1" 2>/dev/null; }
 
+# o que a Liga restaurou para quem faltou (make ponto-de-partida): o numero de
+# cada etapa que ainda nao passava antes, um por linha. O make conferir e o make
+# status leem a mesma marca; o make limpar apaga o volume /cofre, e ela junto.
+MARCA=/cofre/ponto_de_partida
+
 # ------------------------------------------------------ cada ✅ e cada ❌
 # usados pelo make conferir (etapas e chamados); a primeira falha vira o resumo
 FALHAS=""
