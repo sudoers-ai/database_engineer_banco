@@ -51,6 +51,25 @@ MEU_MODELO=entregas/meu_modelo.dbml
 # o DBML sem comentários nem espaços, para comparar
 dbml_limpo() { sed -e 's://.*$::' "$1" | tr -d '[:space:]' | tr 'A-Z' 'a-z'; }
 tabelas_do_modelo() { sed -e 's://.*$::' "$MEU_MODELO" | grep -ciE '^[[:space:]]*table[[:space:]]'; }
+# quantos relacionamentos o DBML declara, em qualquer das formas: no campo
+# ([ref: > t.id]), numa linha (Ref: a.x > b.y, Ref nome: ..., Ref "nome": ...)
+# e em bloco (Ref { ... }, Ref nome { ... }), onde conta cada linha com > < ou -
+relacionamentos_do_modelo() {
+  sed -e 's://.*$::' "$MEU_MODELO" | awk '
+    { l = tolower($0) }
+    !bloco && l ~ /^[[:space:]]*ref([[:space:]]+("[^"]*"|[^[:space:]:{[]+))?[[:space:]]*[{]/ {
+      bloco = 1; sub(/^[^{]*[{]/, "", l)
+    }
+    bloco {
+      fim = index(l, "}")
+      if (fim) { l = substr(l, 1, fim - 1); bloco = 0 }
+      if (l ~ /[<>-]/) n++
+      next
+    }
+    l ~ /^[[:space:]]*ref[[:space:]]+("[^"]*"|[^[:space:]:{[]+)[[:space:]]*:/ { n++; next }
+    { n += gsub(/ref *:/, "", l) }
+    END { print n + 0 }'
+}
 
 motivo_modelo() {
   local m=$MEU_MODELO tabelas
@@ -61,7 +80,7 @@ motivo_modelo() {
   tabelas=$(tabelas_do_modelo)
   if [ "$tabelas" -lt 4 ]; then
     echo "o seu modelo: $m tem $tabelas tabela(s); os requisitos pedem pelo menos 4 (seção 1.2)"
-  elif [ "$(sed -e 's://.*$::' "$m" | grep -oiE 'ref *:' | wc -l | tr -d ' ')" -lt 2 ]; then
+  elif [ "$(relacionamentos_do_modelo)" -lt 2 ]; then
     echo "o seu modelo: $m não liga as tabelas (faltam os relacionamentos, \"ref:\") (seção 1.2)"
   elif [ "$(dbml_limpo "$m")" = "$(dbml_limpo modelo/banco_sudoers.dbml)" ]; then
     echo "o seu modelo: $m é uma cópia do modelo de referência; o que vale é o SEU desenho (seção 1.2)"

@@ -103,6 +103,27 @@ vale "com as linhas de tabela sem a barra no fim" $COM_ENTREGA
 STATUS=$(alvo status)
 case "$STATUS" in *"10 de 10"*"Chamados do dia a dia"*) passa "status: inteiro, 10 de 10" ;; *) fal "make status não mostra 10 de 10 com os chamados" ;; esac
 
+echo; echo "  As formas de escrever um relacionamento no DBML"
+# desenho "relacionamentos"   quatro tabelas e o trecho dado
+desenho() {
+  printf 'Table t%s {\n  id int\n}\n' 1 2 3 4 > entregas/meu_modelo.dbml
+  printf '%s\n' "$1" >> entregas/meu_modelo.dbml
+}
+desenho $'Ref fk_a: t1.id > t2.id\nRef "fk b": t3.id > t4.id'
+vale "com relacionamentos com nome" 1
+desenho $'Ref {\n  t1.id > t2.id\n  t3.id > t4.id\n}'
+vale "com o bloco Ref { }" 1
+desenho $'Ref ligacoes {\n  t1.id - t2.id [delete: cascade]\n  t3.id <> t4.id\n}'
+vale "com o bloco Ref nome { }" 1
+desenho $'Table t5 {\n  t1_id int [ref: > t1.id]\n}\nRef "fk": t3.id < t4.id'
+vale "com um no campo e outro com nome" 1
+desenho $'Ref {\n  t1.id > t2.id\n}'
+nao_vale "com um só relacionamento, em bloco" 1
+desenho $'Ref {\n}\nRef vazio {\n}'
+nao_vale "com blocos Ref vazios" 1
+desenho $'Table t5 {\n  ref text [note: "x"]\n  ref_id int [pk]\n}'
+nao_vale "com colunas chamadas ref e nenhum relacionamento" 1
+
 echo; echo "  Número de etapa torto"
 for x in 01 1.0 +2 1e0; do
   if saida=$(alvo conferir e="$x"); then fal "conferir: e=$x deu etapa conferida"
