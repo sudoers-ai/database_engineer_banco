@@ -119,6 +119,7 @@ testar-conferencias: ## (manutencao) APAGA o banco: tenta enganar o conferir e o
 testar-docs: ## (manutencao) sentinela dos textos: links, comandos, familia e imagem fixadas, palavras proibidas
 	@python3 tests/conferir_docs.py
 	@python3 tests/testar_ponto_de_partida.py
+	@python3 tests/testar_bash32.py
 	@bash scripts/testar_docs.sh
 
 # A prova apaga o banco e refaz o seu trabalho para testar do zero: so no CI (CI=true)

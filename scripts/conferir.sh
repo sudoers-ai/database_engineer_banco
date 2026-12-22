@@ -353,7 +353,9 @@ if [ "$N_FALHAS" -gt 0 ]; then
   [ "$N_FALHAS" = 1 ] && itens="1 item" || itens="$N_FALHAS itens"
   case "$FALHAS" in
     *"seção "*|*"seções "*) echo -e "${R}${itens} a corrigir.${F} O texto entre parênteses diz qual seção do roteiro resolve ($roteiro)." ;;
-    *) echo -e "${R}${itens} a corrigir.${F} ${FALHAS^}" ;;
+    # inicial maiúscula sem a expansão do bash 4: o /bin/bash do macOS é o 3.2
+    *) inicial=$(printf '%s' "${FALHAS:0:1}" | tr '[:lower:]' '[:upper:]')
+       echo -e "${R}${itens} a corrigir.${F} ${inicial}${FALHAS:1}" ;;
   esac
   echo; exit 1
 fi
