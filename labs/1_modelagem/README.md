@@ -38,7 +38,7 @@ pronto, e o roteiro explica cada linha que importa.
 
 > **Antes de tudo, no seu perfil:** 🪟 **Windows**: abra o Docker Desktop
 > (se usa) e o terminal do **Ubuntu**. 🐧 **Linux**: abra o terminal. Nos
-> dois, entre na pasta com `cd ~/database_engineer_banco`. O passo a passo
+> dois, entre na pasta com `cd ~/jornada/database_engineer_banco`. O passo a passo
 > está em [o começo de cada aula](../../README.md#o-começo-de-cada-aula-em-cada-perfil).
 
 🖥️ **No seu terminal**, na pasta do repositório:
@@ -1090,7 +1090,7 @@ Ao fim da aula: `make derruba` (guarda tudo para o Lab 2).
 
 | O que apareceu | O que é | O que fazer |
 |---|---|---|
-| `make: *** No rule to make target 'sql'` | Você não está na pasta do repositório | `cd ~/database_engineer_banco` |
+| `make: *** No rule to make target 'sql'` | Você não está na pasta do repositório | `cd ~/jornada/database_engineer_banco` |
 | `relation "contas" does not exist` | O psql foi aberto **antes** do `01_schema.sql` (o caminho de busca é lido na conexão) | Saia (`\q`) e entre de novo com `make psql` |
 | `current transaction is aborted, commands ignored until end of transaction block` | Um erro aconteceu dentro de um `BEGIN` | `ROLLBACK;` e recomece a transação |
 | A janela B não responde | Ela espera a janela A (seção 1.8) | `COMMIT;` ou `ROLLBACK;` na janela A |

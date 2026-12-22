@@ -104,7 +104,7 @@ Ao terminar o guia, volte para cá e continue do passo
   instalado, **todos os comandos da trilha são digitados no terminal do
   Ubuntu**, nunca no PowerShell nem no Prompt de Comando: eles não têm
   `make` e não rodam os scripts.
-* O repositório fica **dentro do Ubuntu** (`~/database_engineer_banco`), não
+* O repositório fica **dentro do Ubuntu** (`~/jornada/database_engineer_banco`), não
   numa pasta do Windows (`/mnt/c/...`).
 * Para editar as entregas, abra a pasta no VS Code a partir do Ubuntu, com
   `code .` (o VS Code instala sozinho a extensão do WSL), ou no Explorador
@@ -138,10 +138,18 @@ Faça esta parte **antes da primeira aula**. Ela baixa a imagem do PostgreSQL
 
 ### 1. Baixe o repositório
 
+Digite uma linha de cada vez:
+
 ```bash
+mkdir -p ~/jornada
+cd ~/jornada
 git clone https://github.com/sudoers-ai/database_engineer_banco.git
 cd database_engineer_banco
 ```
+
+É a mesma pasta do botão **Instalar**, então a Jornada reconhece a cópia. Se ela já estiver aberta, recarregue a página.
+
+Já baixou em outra pasta e ainda não clicou em **Instalar**? No terminal, crie a pasta com `mkdir -p ~/jornada`, mova o curso com `mv ~/database_engineer_banco ~/jornada/` (se você baixou em outro lugar, troque `~/database_engineer_banco` por ele) e recarregue a página. Se já clicou, peça ajuda na Recepção da Liga antes de mover.
 
 (Se você seguiu um dos guias de preparação, já fez isso. No Windows, dentro
 do terminal do Ubuntu.)
@@ -305,7 +313,7 @@ Todo bloco de comando dos roteiros diz **onde** ele deve ser colado:
 |---|---|---|
 | 1. Ligar o Docker | opção A: abra o **Docker Desktop** e espere a baleia parar. Opção B (Docker Engine no Ubuntu): nada, ele sobe sozinho | já está ligado (se não: `sudo systemctl start docker`) |
 | 2. Abrir o terminal | menu Iniciar → **Ubuntu** | o terminal do Ubuntu |
-| 3. Entrar na pasta | `cd ~/database_engineer_banco` | `cd ~/database_engineer_banco` (ou onde você clonou) |
+| 3. Entrar na pasta | `cd ~/jornada/database_engineer_banco` | `cd ~/jornada/database_engineer_banco` (ou onde você clonou) |
 | 4. Subir e ver onde parou | `make subir && make status` | `make subir && make status` |
 | Mais terminais | nova aba do Windows Terminal → Ubuntu, e o `cd` do passo 3 | nova aba do terminal, e o `cd` do passo 3 |
 | Colar blocos de comando | `Ctrl+Shift+V` ou botão direito | `Ctrl+Shift+V` |

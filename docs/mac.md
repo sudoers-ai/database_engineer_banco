@@ -106,16 +106,19 @@ git version 2.39.5 (Apple Git-154)
 
 ## Passo 3 — Baixar o repositório
 
-No Terminal:
+No Terminal, uma linha de cada vez:
 
 ```bash
-cd ~
+mkdir -p ~/jornada
+cd ~/jornada
 git clone https://github.com/sudoers-ai/database_engineer_banco.git
 cd database_engineer_banco
 ```
 
-O `cd ~` garante que o repositório fica na sua pasta pessoal
-(`/Users/<seu-usuario>/database_engineer_banco`).
+É a mesma pasta do botão **Instalar**, então a Jornada reconhece a cópia. Se ela já estiver aberta, recarregue a página.
+
+O `cd ~/jornada` garante que o repositório fica na sua pasta pessoal
+(`/Users/<seu-usuario>/jornada/database_engineer_banco`).
 
 > ⚠️ **Evite pastas sincronizadas com a nuvem** (iCloud Drive, a pasta
 > *Documentos* ou a *Mesa* quando sincronizadas com o iCloud, Dropbox,
@@ -138,7 +141,7 @@ um nó). No Terminal, `Cmd + T` abre uma **nova aba**, já na mesma pasta. Se
 abrir uma janela nova, entre na pasta:
 
 ```bash
-cd ~/database_engineer_banco
+cd ~/jornada/database_engineer_banco
 ```
 
 **Ver os arquivos do repositório no Finder.** Dentro da pasta do
@@ -159,7 +162,7 @@ Postgres.app, ele fica na porta `5432` e não atrapalha.
 
 **Ao fim da aula.** `make derruba` para os containers e mantém o seu
 progresso. Na próxima aula: abra o Docker Desktop, espere a baleia, abra o
-Terminal, `cd ~/database_engineer_banco` e `make subir`. (Se quiser economizar
+Terminal, `cd ~/jornada/database_engineer_banco` e `make subir`. (Se quiser economizar
 bateria, feche o Docker Desktop depois do `make derruba`: menu da baleia →
 **Quit Docker Desktop**.)
 
@@ -176,7 +179,7 @@ bateria, feche o Docker Desktop depois do `make derruba`: menu da baleia →
 | Baixou a versão errada (Intel num Apple Silicon, ou o contrário) | O Docker avisa ao abrir, ou fica muito lento | Apague o Docker dos Aplicativos e baixe a versão certa (passo 1) |
 | `make verificar` diz que uma porta está ocupada | Outro programa usa a porta | Troque a porta no arquivo `.env` (a mensagem diz qual linha) |
 | `make verificar` reclama de memória | O Docker Desktop está com menos de 1 GB | Settings → Resources → Memory, aumente e *Apply & restart* |
-| `Operation not permitted` ou arquivos que "somem" | O repositório está numa pasta do iCloud/Dropbox | `pwd`: se o caminho tiver `Mobile Documents`, `iCloud`, `Dropbox` ou `CloudStorage`, clone de novo com `cd ~` (passo 3) |
+| `Operation not permitted` ou arquivos que "somem" | O repositório está numa pasta do iCloud/Dropbox | `pwd`: se o caminho tiver `Mobile Documents`, `iCloud`, `Dropbox` ou `CloudStorage`, clone de novo com `cd ~/jornada` (passo 3) |
 | O ventilador dispara e a bateria acaba rápido | É o Docker ligado (a carga do Lab 1 pesa por alguns segundos) | Normal durante a aula. No fim, `make derruba` e feche o Docker Desktop |
 
 Não resolveu? Rode `make diagnostico` no Terminal, copie a saída e mande ao
