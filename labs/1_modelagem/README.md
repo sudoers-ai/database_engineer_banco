@@ -219,7 +219,7 @@ referência.
 
 Procure no SQL exportado:
 
-* os **`CHECK`** (saldo não negativo, valor positivo, origem diferente de destino). O export do DBML **não gera** `CHECK`: as regras R6 e R7 ficaram só no papel;
+* os **`CHECK`** (saldo não negativo, valor positivo, origem diferente de destino). Com a sintaxe da seção 1.2, essas regras ficaram anotadas em `Note`, e nota **não vira** `CHECK` no export: R6 e R7 ficaram só no papel. (O DBML atual também aceita a regra escrita com `check`, e essa sai no SQL: veja a [documentação](https://dbml.dbdiagram.io/docs/#check-definition));
 * a **função de transferência**. Também não está lá: modelo de dados descreve tabelas, não o comportamento.
 
 Por isso o banco dos labs é criado pelo **SQL de referência**, e não pelo
