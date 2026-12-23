@@ -200,16 +200,19 @@ GNU Make 4.3
 
 ## Passo 4 — Baixar o repositório no lugar certo
 
-No terminal do Ubuntu:
+No terminal do Ubuntu, uma linha de cada vez:
 
 ```bash
-cd ~
+mkdir -p ~/jornada
+cd ~/jornada
 git clone https://github.com/sudoers-ai/database_engineer_banco.git
 cd database_engineer_banco
 ```
 
+É a mesma pasta do botão **Instalar**, então a Jornada reconhece a cópia. Se ela já estiver aberta, recarregue a página.
+
 > ⚠️ **Clone dentro do Linux (`~`), e não numa pasta do Windows
-> (`/mnt/c/...`).** O `cd ~` da primeira linha existe para isso. O Docker
+> (`/mnt/c/...`).** O `cd ~/jornada` existe para isso. O Docker
 > fica muito mais lento quando lê arquivos que estão no disco do Windows, e
 > os finais de linha podem quebrar os scripts.
 
@@ -247,12 +250,12 @@ um nó). Abra outro Ubuntu pelo menu Iniciar,
 ou uma nova aba no Windows Terminal, e entre na pasta:
 
 ```bash
-cd ~/database_engineer_banco
+cd ~/jornada/database_engineer_banco
 ```
 
 **Ao fim da aula.** `make derruba` para os containers e mantém o seu
 progresso. Na próxima aula: abra o Docker Desktop (só na opção A), abra o
-Ubuntu, `cd ~/database_engineer_banco` e `make subir`.
+Ubuntu, `cd ~/jornada/database_engineer_banco` e `make subir`.
 
 ---
 
@@ -269,8 +272,8 @@ Ubuntu, `cd ~/database_engineer_banco` e `make subir`.
 | `wsl --install` pede administrador | Computador da empresa | Peça à TI para habilitar o WSL2 e instalar o Ubuntu |
 | `wsl --install` não é reconhecido | Windows desatualizado | Rode o Windows Update e tente de novo |
 | Erro de virtualização ao instalar o WSL ou o Docker | A virtualização está desligada no BIOS/UEFI | Ligue *Intel VT-x* ou *AMD-V* (ou *SVM*) no BIOS do computador |
-| Tudo muito lento | O repositório está em `/mnt/c/...` | Rode `pwd`. Se o caminho começar com `/mnt/`, clone de novo dentro de `~` (passo 4) |
-| `$'\r': command not found` ou `bad interpreter` | Os arquivos foram baixados com final de linha do Windows | Clone de novo **pelo terminal do Ubuntu**, dentro de `~` |
+| Tudo muito lento | O repositório está em `/mnt/c/...` | Rode `pwd`. Se o caminho começar com `/mnt/`, clone de novo dentro de `~/jornada` (passo 4) |
+| `$'\r': command not found` ou `bad interpreter` | Os arquivos foram baixados com final de linha do Windows | Clone de novo **pelo terminal do Ubuntu**, dentro de `~/jornada` |
 | O computador fica sem memória | O WSL usa, por padrão, até metade da RAM | Feche o que não estiver usando. Com 8 GB de RAM a trilha roda com folga |
 | O DBeaver/pgAdmin não conecta em `localhost:5470` | O banco não está no ar, a porta foi trocada no `.env`, ou falta o SSL (a partir do Lab 2) | `make status`, confira a porta no `.env` e ative o SSL no cliente |
 
