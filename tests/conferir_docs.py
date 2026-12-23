@@ -16,7 +16,9 @@ O que e conferido:
   5. o `make conferir` aceita e=N (o que a Jornada manda), l=N e c=CHAMADO, e
      termina com a linha do resultado (e ela que a Jornada mostra ao aluno).
      Roda com um docker falso: nada sobe.
-  6. todo chamado citado (`c=xx`) tem a sua pasta em cenarios/.
+  6. todo chamado citado (`c=xx`) tem a sua pasta em cenarios/;
+  7. o make gabarito (alvo, script ou menção) não voltou: o nome é ponto de
+     partida, e o que ele faz é conferido em tests/testar_ponto_de_partida.py.
 """
 import os
 import re
@@ -79,6 +81,12 @@ def conferir_make():
     etapas = set(re.findall(r"^(?:ETAPAS=')?(\d+)\|", ler("scripts/etapas.sh"), re.M))
     labs = {"1", "2", "3"}
     n = 0
+    if (any(a.startswith("gabarito") for a in alvos)
+            or any(os.path.exists(os.path.join(RAIZ, c)) for c in ("gabarito", "scripts/gabarito.sh"))):
+        erros.append("o make gabarito voltou ao repositório público")
+    for arq in ["Makefile"] + sorted("scripts/" + a for a in os.listdir(os.path.join(RAIZ, "scripts"))):
+        if "make gabarito" in ler(arq):
+            erros.append("%s: cita `make gabarito` (o nome é ponto de partida)" % arq)
     for md in arquivos_md():
         for alvo in re.findall(r"\bmake ([a-z][a-z0-9_-]*)", ler(md)):
             if alvo in ("is", "the", "sure", "git", "target"):  # "apt install make git", "No rule to make target"
@@ -89,9 +97,11 @@ def conferir_make():
         for e in re.findall(r"make conferir e=(\d+)", ler(md)):
             if e not in etapas:
                 erros.append("%s: `e=%s` não é uma etapa de scripts/etapas.sh" % (md, e))
-        for e in re.findall(r"make (?:conferir|gabarito) l=(\d+)", ler(md)):
+        for e in re.findall(r"make (?:conferir|ponto-de-partida) l=(\d+)", ler(md)):
             if e not in labs:
                 erros.append("%s: `l=%s` não é um lab" % (md, e))
+        if re.search(r"make gabarito", ler(md)):
+            erros.append("%s: cita `make gabarito` (o nome é ponto de partida)" % md)
         for c in re.findall(r"make (?:conferir|cenario|dica) c=([a-z][0-9]+)", ler(md)):
             if not os.path.isfile(os.path.join(RAIZ, "cenarios", c, "chamado.md")):
                 erros.append("%s: chamado `%s` não existe em cenarios/" % (md, c))

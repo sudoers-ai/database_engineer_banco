@@ -5,7 +5,7 @@
 #
 #   make testar-conferencias SIM=1
 #
-# Monta os três labs com o make gabarito (o banco fica pronto, sem nenhum
+# Monta os três labs com o make ponto-de-partida (o banco fica pronto, sem nenhum
 # entregável) e confere que o que falta é sempre o trabalho da pessoa: modelo
 # intocado ou só sem os marcadores, campo por preencher, linha de tabela fora
 # do formato, função ou script com laço sem fim. Nenhuma solução fica aqui.
@@ -63,8 +63,51 @@ vale() {
 
 make --no-print-directory limpar SIM=1 >/dev/null || exit 1
 make --no-print-directory subir >/dev/null || exit 1
-echo "  montando os três labs com make gabarito (leva um minuto)..."
-make --no-print-directory gabarito l=3 >/dev/null || { echo "❌ make gabarito l=3 falhou"; exit 1; }
+echo "  montando os três labs com make ponto-de-partida (leva um minuto)..."
+# renda   a coluna renda_mensal deu lugar a renda_cifrada?
+renda() {
+  sql_v "SELECT count(*) = 1 AND bool_and(column_name = 'renda_cifrada') FROM information_schema.columns
+         WHERE table_schema = 'banco' AND table_name = 'clientes' AND column_name LIKE 'renda%'"
+}
+prerequisito() {
+  if alvo conferir l="$1" >/dev/null; then passa "conferir: l=$1 (pré-requisito) passa $2"
+  else fal "conferir: l=$1 (pré-requisito) não passa $2"; fi
+}
+
+echo; echo "  Ponto de partida que cai no meio do Lab 2 (na cifragem da renda)"
+make --no-print-directory ponto-de-partida l=1 >/dev/null || { echo "❌ make ponto-de-partida l=1 falhou"; exit 1; }
+sql "ALTER TABLE banco.clientes ADD CONSTRAINT corte_de_teste CHECK (false) NOT VALID" >/dev/null
+if alvo ponto-de-partida l=2 >/dev/null; then fal "a restauração cortada deveria falhar"
+else passa "a restauração cortada falha"; fi
+sql "ALTER TABLE banco.clientes DROP CONSTRAINT corte_de_teste" >/dev/null
+make --no-print-directory ponto-de-partida l=2 >/dev/null || { echo "❌ rodar de novo depois do corte falhou"; exit 1; }
+if renda; then passa "rodar de novo completa a cifragem da renda"
+else fal "depois do corte, a renda não ficou cifrada"; fi
+nao_vale "depois de uma restauração cortada" 2 4 5 6
+prerequisito 1 "depois do corte"
+prerequisito 2 "depois do corte"
+
+echo; echo "  make status e conferir com o banco do ponto de partida"
+make --no-print-directory ponto-de-partida l=3 >/dev/null || { echo "❌ make ponto-de-partida l=3 falhou"; exit 1; }
+nao_vale "com o banco do ponto de partida" 2 4 5 6 9
+prerequisito 3 "com o banco do ponto de partida"
+
+echo; echo "  Lab 2 feito pela metade (parou na seção 2.10)"
+# como o aluno deixaria: 2.2 a 2.9 prontas, o TLS ligado sem a regra que recusa
+docker exec -u postgres "$CONTAINER" rm -f "$MARCA"
+sql "ALTER TABLE banco.clientes ADD COLUMN renda_mensal numeric(12,2) DEFAULT 1000" >/dev/null
+sql "ALTER TABLE banco.clientes DROP COLUMN renda_cifrada" >/dev/null
+docker exec -u postgres "$CONTAINER" bash -c 'sed -i "/^hostnossl/d" "$PGDATA/pg_hba.conf"'
+sql "SELECT pg_reload_conf()" >/dev/null
+make --no-print-directory ponto-de-partida l=2 >/dev/null || { echo "❌ make ponto-de-partida l=2 falhou"; exit 1; }
+if renda; then passa "o Lab 2 pela metade fica com a renda cifrada"
+else fal "o Lab 2 pela metade ficou sem a renda cifrada"; fi
+vale "para quem fez antes de parar na seção 2.10" 4 5
+nao_vale "para quem parou na seção 2.10" 6
+prerequisito 2 "para quem parou na seção 2.10"
+
+# daqui em diante o teste engana a conferencia, e nao o ponto de partida
+docker exec -u postgres "$CONTAINER" rm -f "$MARCA"
 
 COM_ENTREGA="1 3 7 8 10"
 modelos() {
@@ -216,6 +259,23 @@ for c in j1 j2 j3 p1 p2 p3 s1 s2 s3; do
   done
 done
 alvo cenario c=0 >/dev/null || fal "make cenario c=0 falhou"
+
+echo; echo "  Ponto de partida depois do incidente do Lab 2, para quem fez o Lab 1"
+make --no-print-directory limpar SIM=1 >/dev/null || exit 1
+make --no-print-directory subir >/dev/null || exit 1
+for f in 01_schema 02_transferencia 03_carga 04_indices; do
+  make --no-print-directory sql f="labs/1_modelagem/sql/$f.sql" >/dev/null || fal "não apliquei o $f do Lab 1"
+done
+sql "DROP TABLE banco.lancamentos" >/dev/null
+make --no-print-directory ponto-de-partida l=1 >/dev/null || fal "make ponto-de-partida l=1 falhou depois do incidente"
+# a cópia e os usuários feitos depois: sem a proteção, a etapa 4 passaria
+docker exec -u postgres "$CONTAINER" bash -eo pipefail -c '
+mkdir -p /backup/dumps
+pg_dumpall -U sudoers --globals-only -f /backup/dumps/globais.sql
+createdb -U sudoers banco_restaurado
+pg_dump -U sudoers -d banco_sudoers -Fc | pg_restore -U sudoers -d banco_restaurado' >/dev/null || fal "não fiz a cópia isolada"
+vale "para quem fez o Lab 1 antes do incidente" 2
+nao_vale "sem a recuperação do aluno" 4
 
 echo
 echo "  $certos certos, $falhas problema(s)."

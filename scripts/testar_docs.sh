@@ -12,7 +12,7 @@ grep -qx 'IMAGEM_POSTGRES=pgvector/pgvector:pg16' .env.example || fal ".env.exam
 grep -nE '^[^#]*image:.*:latest' docker-compose.yml && fal "imagem com :latest"
 
 # os textos não falam de pontuação: isso é da Jornada
-ruins=$(git grep -nIiE '\bm[o]edas?\b|\bpont[o]s\b|'$'\U1FA99' -- . || true)
+ruins=$(git grep -nIiE '\bm[o]edas?\b|\bpont[o]s\b|'$'\xF0\x9F\xAA\x99' -- . || true)
 [ -z "$ruins" ] || fal "palavras que o curso não usa:"$'\n'"$ruins"
 
 [ "$falhas" = 0 ] || { echo "❌ $falhas problema(s) nos textos e versões."; exit 1; }

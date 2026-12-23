@@ -12,6 +12,9 @@
 #   ⚠️  lembrete (só no l=N): um entregável por preencher não impede de seguir
 #
 # No e=N, o entregável da etapa conta: sem ele preenchido, a etapa não passa.
+#
+# "conferir.sh banco N" é de uso interno (scripts/ponto_de_partida.sh): a etapa
+# N sem olhar a marca do ponto de partida, só para saber se o banco já a atende.
 # ==========================================================================
 set -uo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh && . scripts/etapas.sh && . scripts/entregas.sh
@@ -20,14 +23,14 @@ uso="uso: make conferir e=N (a etapa, de 1 a 11)   ou   make conferir l=N (o lab
 modo="${1:-}"
 n="${2:-}"
 case "$modo" in
-  etapa) [ -n "$(campo_etapa "$n" 1)" ] || { echo "$uso"; exit 1; } ;;
+  etapa|banco) [ -n "$(campo_etapa "$n" 1)" ] || { echo "$uso"; exit 1; } ;;
   lab)   case "$n" in 1|2|3) ;; *) echo "$uso"; exit 1 ;; esac ;;
   *)     echo "$uso"; exit 1 ;;
 esac
 
 # ------------------------------------------------------------- entregáveis
 # entregável pendente: na etapa conta como falta; no lab é só um lembrete
-pendente() { if [ "$modo" = etapa ]; then falhou "$*"; else lembrete "$*"; fi; }
+pendente() { if [ "$modo" = lab ]; then lembrete "$*"; else falhou "$*"; fi; }
 
 # entrega chave   (as regras estão em scripts/entregas.sh, as mesmas do status)
 entrega() {
@@ -142,7 +145,7 @@ etapa_3() {
 }
 
 etapa_4() {
-  modelo_ok || { falhou "o modelo do Lab 1 não existe. Quem faltou: make gabarito l=1"; return; }
+  modelo_ok || { falhou "o modelo do Lab 1 não existe. Só para quem faltou: make ponto-de-partida l=1 (o que a Liga restaura não conta)"; return; }
   existe /backup/dumps/globais.sql && passou "usuários e senhas: /backup/dumps/globais.sql" \
     || falhou "falta /backup/dumps/globais.sql (seção 2.2)"
   if sql_v "SELECT true" banco_restaurado; then
@@ -283,6 +286,17 @@ etapa_11() {
   fi
 }
 
+# As etapas sem entregável do que a Liga restaurou (make ponto-de-partida) não
+# contam para quem faltou: o banco não é trabalho dele. No make conferir l=N
+# vira lembrete, para a conferência do pré-requisito do lab seguinte passar.
+do_ponto_de_partida() {
+  [ "$modo" != banco ] && no_container "grep -qx $1 $MARCA" || return 0
+  local l
+  l=$(campo_etapa "$1" 2)
+  local msg="o banco do Lab $l foi restaurado pela Liga: a etapa $1 não conta. Para ela contar, rode make limpar, que apaga tudo (banco, backups e chaves), e refaça desde o Lab 1"
+  if [ "$modo" = lab ]; then lembrete "$msg"; else falhou "$msg"; fi
+}
+
 # ----------------------------------------------------------------- execução
 titulo_lab() {
   case "$1" in
@@ -292,7 +306,7 @@ titulo_lab() {
   esac
 }
 
-if [ "$modo" = etapa ]; then
+if [ "$modo" != lab ]; then
   lab=$(campo_etapa "$n" 2)
   nome="a etapa $n - $(campo_etapa "$n" 4)"
   [ "$(campo_etapa "$n" 3)" = extra ] && nome="$nome (extra)"
@@ -310,12 +324,12 @@ fi
 
 for e in $lista; do
   # uma etapa da lista sem conferência escrita é falta, nunca "etapa conferida"
-  if declare -F "etapa_$e" >/dev/null; then "etapa_$e"
+  if declare -F "etapa_$e" >/dev/null; then "etapa_$e"; do_ponto_de_partida "$e"
   else falhou "o make conferir não sabe conferir a etapa $e (defeito do curso: avise o instrutor)"; fi
 done
 
 roteiro=$(roteiro_lab "$lab")
-if [ "$modo" = etapa ]; then
+if [ "$modo" != lab ]; then
   ok_msg="Etapa $n conferida."
   if [ "$n" = 10 ] || [ "$n" = 11 ]; then
     seguinte="Depois da trilha, os chamados do dia a dia: make cenarios"
@@ -332,11 +346,17 @@ else
 fi
 
 # Quando falha, a ÚLTIMA linha é a do resultado: é ela que a Jornada mostra ao
-# aluno. Os lembretes (⚠️) ficam acima, junto dos itens.
+# aluno. Se a falta não aponta uma seção do roteiro, a linha é a própria falta.
+# Os lembretes (⚠️) ficam acima, junto dos itens.
 echo
 if [ "$N_FALHAS" -gt 0 ]; then
   [ "$N_FALHAS" = 1 ] && itens="1 item" || itens="$N_FALHAS itens"
-  echo -e "${R}${itens} a corrigir.${F} O texto entre parênteses diz qual seção do roteiro resolve ($roteiro)."
+  case "$FALHAS" in
+    *"seção "*|*"seções "*) echo -e "${R}${itens} a corrigir.${F} O texto entre parênteses diz qual seção do roteiro resolve ($roteiro)." ;;
+    # inicial maiúscula sem a expansão do bash 4: o /bin/bash do macOS é o 3.2
+    *) inicial=$(printf '%s' "${FALHAS:0:1}" | tr '[:lower:]' '[:upper:]')
+       echo -e "${R}${itens} a corrigir.${F} ${inicial}${FALHAS:1}" ;;
+  esac
   echo; exit 1
 fi
 if [ "$N_AVISOS" -gt 0 ]; then

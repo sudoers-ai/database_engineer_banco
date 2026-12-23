@@ -6,6 +6,7 @@
 # ⬜ falta), os chamados do dia a dia e, na linha com ➡️, o próximo passo.
 # É o resumo rápido: no banco, olha se cada peça EXISTE (o make conferir e=N
 # testa); nos entregáveis, vale a mesma regra do conferir (scripts/entregas.sh).
+# O que a Liga restaurou (make ponto-de-partida) também não conta aqui.
 # Só lê: não altera nada.
 # ==========================================================================
 set -uo pipefail
@@ -51,8 +52,11 @@ s8=$(vale inventario)
 s9=$(e_t "$(sql "SELECT count(*) >= 3 FROM pg_roles WHERE rolname LIKE 'perfil\_%'")" "$(v "SELECT to_regclass('banco.vw_atendimento_transferencias') IS NOT NULL")")
 s10=$(e_t "$(vale checklist)" "$(vale adr6)")
 s11=$(tem /backup/pitr_demo.log)
+# o que a Liga restaurou não conta, como no make conferir (a mesma marca)
+restauradas=" $(no_container "cat $MARCA" | tr '\n' ' ')"
+for e in $restauradas; do printf -v "s$e" f; done
 
-feitas=0; total=0; proxima=""; lab_ant=""
+feitas=0; total=0; proxima=""; pulada=""; lab_ant=""
 for e in $(numeros_etapas); do
   lab=$(campo_etapa "$e" 2); tipo=$(campo_etapa "$e" 3); var="s$e"; feito=${!var}
   if [ "$lab" != "$lab_ant" ]; then
@@ -64,17 +68,29 @@ for e in $(numeros_etapas); do
     esac
     lab_ant=$lab
   fi
-  printf '    %s  etapa %-2s  %-6s %s\n' "$(marca "$feito")" "$e" "$tipo" "$(campo_etapa "$e" 4)"
+  motivo=""
+  [[ $restauradas != *" $e "* ]] || motivo="   ${A}(restaurada pela Liga, não conta)${F}"
+  printf '    %s  etapa %-2s  %-6s %s%b\n' "$(marca "$feito")" "$e" "$tipo" "$(campo_etapa "$e" 4)" "$motivo"
   if [ "$tipo" = conta ]; then
     total=$((total + 1))
-    if [ "$feito" = t ]; then feitas=$((feitas + 1)); elif [ -z "$proxima" ]; then proxima=$e; fi
+    # o próximo passo não volta a uma etapa restaurada: segue adiante
+    if [ "$feito" = t ]; then feitas=$((feitas + 1))
+    elif [[ $restauradas == *" $e "* ]]; then pulada=${pulada:-$e}
+    elif [ -z "$proxima" ]; then proxima=$e
+    fi
   fi
 done
+proxima=${proxima:-$pulada}
 echo
 echo -e "  Etapas que contam: ${N}$feitas de $total${F}"
 bash scripts/cenario.sh listar
 
-if [ "$feitas" = 0 ]; then
+if [ "$feitas" = 0 ] && [ -n "${restauradas// /}" ] && [ "$tem_modelo" = t ]; then
+  # nada conta ainda, mas a Liga restaurou o banco: o roteiro é o do lab seguinte
+  lab=2
+  [[ $restauradas != *" 5 "* && $restauradas != *" 6 "* && $restauradas != *" 9 "* ]] || lab=3
+  echo -e "  ${N}➡️  Siga no Lab $lab:${F} $(roteiro_lab "$lab")"
+elif [ "$feitas" = 0 ]; then
   echo -e "  ${N}➡️  Você está no começo da trilha.${F} Abra o roteiro do Lab 1: labs/1_modelagem/README.md"
 elif [ -n "$proxima" ]; then
   lab=$(campo_etapa "$proxima" 2)

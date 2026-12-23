@@ -13,7 +13,7 @@ depois da aula. No passo a passo ele é a etapa 11, **extra** (não conta), e
 **não mexe** no banco dos labs.
 
 **Pré-requisito:** o Lab 1 concluído (`make conferir l=1`). Faltou? Rode
-`make gabarito l=1`. Precisa de ~1 GB livre de disco.
+`make ponto-de-partida l=1`. Precisa de ~1 GB livre de disco.
 
 | Seção | O que acontece | Tempo |
 |---|---|---|
